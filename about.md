@@ -44,7 +44,7 @@ hide_page_heading: true
       </div>
 
       <div class="about-avatar-shell">
-        <img class="about-avatar" src="{{ '/assets/avatar-favicon.png' | relative_url }}" alt="Profile photo of Kurego">
+        <img class="about-avatar" src="{{ '/assets/avatar.webp' | relative_url }}" alt="Profile photo of Kurego" width="128" height="128" decoding="async">
       </div>
     </div>
   </div>

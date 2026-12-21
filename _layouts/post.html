@@ -4,7 +4,7 @@ layout: default
 
 {% include site-nav.html %}
 
-{% assign asset_version = site.time | date: '%s' %}
+{% assign asset_version = site.asset_version | default: '20261221' %}
 {% assign current_lang = page.lang | default: site.lang | default: 'en' %}
 {% assign clean_content = content | strip_html %}
 {% assign word_count = clean_content | number_of_words %}
@@ -53,7 +53,7 @@ layout: default
           <div class="post-header-meta">
             <img
               class="ed-author-avatar editorial-only"
-              src="{{ '/assets/avatar-favicon.png' | relative_url }}"
+              src="{{ '/assets/avatar.webp' | relative_url }}"
               alt=""
               width="28"
               height="28"
@@ -276,7 +276,7 @@ layout: default
           {% endif %}
 
           <div id="comments-wrapper" {% if page.encrypted %}style="display: none; opacity: 0; transition: opacity 0.4s ease;"{% endif %}>
-            {% include comments-giscus.html lang=current_lang %}
+            {% include comments-giscus.html lang=current_lang defer_load=page.encrypted %}
           </div>
         </div>
       </div>
@@ -304,14 +304,15 @@ layout: default
 <script src="{{ '/assets/js/post-page.js?v=' | append: asset_version | relative_url }}" defer></script>
 
 {% if page.encrypted %}
-<script src="{{ '/composer/crypto-js.min.js?v=' | append: asset_version | relative_url }}"></script>
-<script src="{{ '/composer/renderer.js?v=' | append: asset_version | relative_url }}"></script>
+<script src="{{ '/assets/js/post-crypto.js?v=' | append: asset_version | relative_url }}" defer></script>
 
 <script>
   (function () {
     const ENCRYPTED_SIG = "::ENCRYPTED::";
     const ciphertext = {{ page.encrypted_data | jsonify }};
     const postLang = {{ current_lang | jsonify }};
+    const rendererUrl = {{ '/composer/renderer.js?v=' | append: asset_version | relative_url | jsonify }};
+    const legacyCryptoUrl = {{ '/composer/crypto-js.min.js?v=' | append: asset_version | relative_url | jsonify }};
     const decryptWarning = document.getElementById("encrypted-warning");
     const decryptedBody = document.getElementById("decrypted-post-body");
     const commentsWrapper = document.getElementById("comments-wrapper");
@@ -321,6 +322,36 @@ layout: default
     const statsWrap = document.getElementById("decrypted-post-stats");
     const wordCountEl = document.getElementById("decrypted-word-count");
     const readingTimeEl = document.getElementById("decrypted-reading-time");
+    let rendererPromise = null;
+    let isDecrypting = false;
+
+    function loadRenderer() {
+      if (typeof window.renderMarkdown === "function") {
+        return Promise.resolve();
+      }
+      if (rendererPromise) {
+        return rendererPromise;
+      }
+      rendererPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement("script");
+        script.src = rendererUrl;
+        script.async = true;
+        script.onload = function () {
+          if (typeof window.renderMarkdown === "function") {
+            resolve();
+          } else {
+            rendererPromise = null;
+            reject(new Error("渲染组件初始化失败"));
+          }
+        };
+        script.onerror = function () {
+          rendererPromise = null;
+          reject(new Error("渲染组件加载失败"));
+        };
+        document.head.appendChild(script);
+      });
+      return rendererPromise;
+    }
 
     function syncErrorState(isError, customMessage) {
       if (errorMsg) {
@@ -354,7 +385,8 @@ layout: default
       statsWrap.hidden = false;
     }
 
-    function doDecrypt() {
+    async function doDecrypt() {
+      if (isDecrypting) return;
       const password = passwordInput.value.trim();
       if (!password) {
         syncErrorState(true);
@@ -362,17 +394,25 @@ layout: default
         return;
       }
 
-      if (typeof CryptoJS === "undefined" || typeof renderMarkdown !== "function") {
-        syncErrorState(true, "解密组件加载异常，请刷新页面后重试。");
+      if (!window.PostCrypto || typeof window.PostCrypto.decrypt !== "function") {
+        syncErrorState(true, "解密组件尚未加载完成，请稍后重试。");
         return;
       }
 
+      isDecrypting = true;
+      const origLabel = decryptBtn.textContent;
+      decryptBtn.disabled = true;
+      decryptBtn.textContent = "解密中…";
+
       try {
-        const bytes = CryptoJS.AES.decrypt(ciphertext, password);
-        const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-        if (decrypted.startsWith(ENCRYPTED_SIG + "\n")) {
+        const results = await Promise.all([
+          window.PostCrypto.decrypt(ciphertext, password, { legacyScriptUrl: legacyCryptoUrl }),
+          loadRenderer()
+        ]);
+        const decrypted = results[0];
+        if (typeof decrypted === "string" && decrypted.startsWith(ENCRYPTED_SIG + "\n")) {
           const rawMarkdown = decrypted.slice((ENCRYPTED_SIG + "\n").length);
-          const renderedHtml = renderMarkdown(rawMarkdown);
+          const renderedHtml = window.renderMarkdown(rawMarkdown);
 
           decryptedBody.innerHTML = renderedHtml;
           decryptWarning.style.display = "none";
@@ -392,11 +432,14 @@ layout: default
             window.refreshEditorialToc();
           }
 
-          setTimeout(() => {
+          setTimeout(function () {
             decryptedBody.style.opacity = "1";
             if (commentsWrapper) {
               commentsWrapper.style.display = "block";
-              setTimeout(() => {
+              if (typeof window.__loadGiscusComments === "function") {
+                window.__loadGiscusComments();
+              }
+              setTimeout(function () {
                 commentsWrapper.style.opacity = "1";
               }, 50);
             }
@@ -406,12 +449,16 @@ layout: default
           return;
         }
       } catch (e) {
-        // Invalid UTF-8 or cipher padding mismatch indicates wrong password
+        // Wrong password or Web Crypto authentication tag mismatch
+      } finally {
+        isDecrypting = false;
+        decryptBtn.disabled = false;
+        decryptBtn.textContent = origLabel;
       }
 
       syncErrorState(true);
       passwordInput.classList.add("shake-animation");
-      setTimeout(() => {
+      setTimeout(function () {
         passwordInput.classList.remove("shake-animation");
       }, 500);
     }

@@ -52,7 +52,7 @@ hide_page_heading: true
 
 <div class="archive-body-band">
   {% if site.posts.size > 0 %}
-  <ul class="archive-list archive-timeline" data-local-post-list="archive">
+  <ul class="archive-list archive-timeline">
     {% for post in site.posts %}
     {% assign post_tags_joined = '' %}
     {% assign post_tags_search = '' %}
@@ -61,7 +61,7 @@ hide_page_heading: true
       {% capture post_tags_search %}{% for t in post.tags %}{{ t }} #{{ t }} {% endfor %}{% endcapture %}
     {% endif %}
     {% capture post_search_blob %}{{ post.title }} {{ post.excerpt | strip_html }} {{ post_tags_search }} {{ post.date | date: "%Y-%m-%d %b %B %Y" }}{% if post.encrypted %} encrypted 加密{% endif %}{% endcapture %}
-    <li class="archive-item" data-local-post-item data-post-file="{{ post.name | escape }}" data-tags="{{ post_tags_joined | escape }}" data-search-text="{{ post_search_blob | strip_newlines | downcase | escape }}">
+    <li class="archive-item" data-tags="{{ post_tags_joined | escape }}" data-search-text="{{ post_search_blob | strip_newlines | downcase | escape }}">
       <time class="archive-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
       <div class="archive-entry">
         <div class="archive-entry-head">

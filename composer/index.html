@@ -20,10 +20,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"></noscript>
     <link rel="stylesheet" href="./style.css">
   </head>
-  <body>
+  <body data-mobile-view="write">
     <!-- Top Action Bar (Masthead) -->
     <header class="app-masthead" id="app-masthead">
       <div class="masthead-left">
@@ -85,13 +86,6 @@
         </button>
       </div>
     </header>
-
-    <!-- Hidden compatibility elements -->
-    <div id="connection-chip" hidden></div>
-    <span id="connection-copy" hidden></span>
-    <button id="toggle-library" class="hidden" type="button"></button>
-    <span id="library-toggle-label" class="hidden"></span>
-    <span id="library-current-meta" class="hidden"></span>
 
     <!-- Off-Canvas Slide Drawer: Article Library -->
     <div class="drawer-backdrop" id="library-backdrop" hidden></div>
@@ -172,9 +166,10 @@
             <div class="meta-tag-zone">
               <div class="tag-chip-list" id="selected-tags" aria-live="polite"></div>
               <div class="tag-quick-add">
-                <input id="tags-input" name="tags" type="text" placeholder="+ 标签 (按 Enter 添加)" aria-label="添加文章标签">
+                <input id="tags-input" name="tags" type="text" placeholder="+ 标签 (回车添加)" aria-label="添加文章标签">
                 <button class="action-button secondary compact hidden" id="add-tag" type="button">添加</button>
               </div>
+              <div class="tag-suggestions" id="tag-suggestions" aria-label="常用标签"></div>
             </div>
 
             <!-- Metadata Capsule Buttons (Popovers) -->
@@ -247,8 +242,11 @@
 
               <label>
                 <span class="field-label">访问密码 (可选)</span>
-                <input id="post-password" name="post-password" type="password" placeholder="留空则不加密">
-                <span class="field-help">若设置密码，文章保存时将自动进行客户端 AES 加密保护。</span>
+                <div class="token-input-group">
+                  <input id="post-password" name="post-password" type="password" placeholder="留空则不加密" autocomplete="new-password">
+                  <button class="action-button secondary compact icon-only" id="toggle-post-password" type="button" title="显示/隐藏密码" aria-label="显示或隐藏文章密码">👁️</button>
+                </div>
+                <span class="field-help">若设置密码，保存时将使用浏览器原生 Web Crypto API (AES-256-GCM) 加密。</span>
               </label>
             </div>
           </div>
@@ -479,7 +477,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="./crypto-js.min.js"></script>
+    <script src="/assets/js/post-crypto.js"></script>
     <script src="./renderer.js"></script>
     <script src="./app.js"></script>
   </body>

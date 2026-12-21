@@ -11,6 +11,7 @@
     {% assign comment_lang = 'ja' %}
   {% endif %}
   {% assign configured_theme = comments.theme | default: 'light' %}
+  {% assign defer_comments = include.defer_load | default: false %}
   <section class="post-comments" aria-label="Comments">
     <div class="post-comments-frame">
       <p class="post-comments-label">Comments</p>
@@ -32,82 +33,87 @@
         <div class="giscus"></div>
         <script>
           (function () {
-            var widget = document.getElementById('post-comments-widget');
-            var skeleton = document.getElementById('giscus-skeleton');
-            if (!widget) {
-              return;
-            }
+            var loaded = false;
+            function mountGiscus() {
+              if (loaded) return;
+              var widget = document.getElementById('post-comments-widget');
+              var skeleton = document.getElementById('giscus-skeleton');
+              if (!widget) return;
+              loaded = true;
 
-            var root = document.documentElement;
-            var configuredTheme = {{ configured_theme | jsonify }};
-            var rootTheme = root.getAttribute('data-theme');
-            var initialTheme = configuredTheme;
+              var root = document.documentElement;
+              var configuredTheme = {{ configured_theme | jsonify }};
+              var rootTheme = root.getAttribute('data-theme');
+              var initialTheme = configuredTheme;
 
-            if (rootTheme === 'dark') {
-              initialTheme = 'dark_dimmed';
-            } else if (rootTheme === 'light') {
-              initialTheme = 'light';
-            } else if (configuredTheme === 'preferred_color_scheme') {
-              initialTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark_dimmed'
-                : 'light';
-            }
-
-            function hideSkeleton() {
-              if (skeleton && !skeleton.hidden) {
-                skeleton.style.opacity = '0';
-                skeleton.style.pointerEvents = 'none';
-                setTimeout(function () {
-                  skeleton.hidden = true;
-                }, 350);
+              if (rootTheme === 'dark') {
+                initialTheme = 'dark_dimmed';
+              } else if (rootTheme === 'light') {
+                initialTheme = 'light';
+              } else if (configuredTheme === 'preferred_color_scheme') {
+                initialTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                  ? 'dark_dimmed'
+                  : 'light';
               }
-            }
 
-            // Listen for Giscus iframe load or message
-            window.addEventListener('message', function (event) {
-              if (event.origin === 'https://giscus.app' && event.data && event.data.giscus) {
-                hideSkeleton();
+              function hideSkeleton() {
+                if (skeleton && !skeleton.hidden) {
+                  skeleton.style.opacity = '0';
+                  skeleton.style.pointerEvents = 'none';
+                  setTimeout(function () {
+                    skeleton.hidden = true;
+                  }, 350);
+                }
               }
-            });
 
-            // Observer to catch iframe creation and add load event
-            if (window.MutationObserver) {
-              var observer = new MutationObserver(function () {
-                var iframe = widget.querySelector('iframe.giscus-frame');
-                if (iframe) {
-                  iframe.addEventListener('load', function () {
-                    setTimeout(hideSkeleton, 150);
-                  });
-                  observer.disconnect();
+              window.addEventListener('message', function (event) {
+                if (event.origin === 'https://giscus.app' && event.data && event.data.giscus) {
+                  hideSkeleton();
                 }
               });
-              observer.observe(widget, { childList: true, subtree: true });
+
+              if (window.MutationObserver) {
+                var observer = new MutationObserver(function () {
+                  var iframe = widget.querySelector('iframe.giscus-frame');
+                  if (iframe) {
+                    iframe.addEventListener('load', function () {
+                      setTimeout(hideSkeleton, 150);
+                    });
+                    observer.disconnect();
+                  }
+                });
+                observer.observe(widget, { childList: true, subtree: true });
+              }
+
+              setTimeout(hideSkeleton, 5000);
+
+              var giscusScript = document.createElement('script');
+              giscusScript.src = 'https://giscus.app/client.js';
+              giscusScript.async = true;
+              giscusScript.crossOrigin = 'anonymous';
+              giscusScript.setAttribute('data-repo', {{ comments.repo | jsonify }});
+              giscusScript.setAttribute('data-repo-id', {{ comments.repo_id | jsonify }});
+              giscusScript.setAttribute('data-category', {{ comments.category | jsonify }});
+              giscusScript.setAttribute('data-category-id', {{ comments.category_id | jsonify }});
+              giscusScript.setAttribute('data-mapping', {{ comments.mapping | default: 'pathname' | jsonify }});
+              giscusScript.setAttribute('data-strict', {{ comments.strict | default: 0 | jsonify }});
+              giscusScript.setAttribute('data-reactions-enabled', {{ comments.reactions_enabled | default: 1 | jsonify }});
+              giscusScript.setAttribute('data-emit-metadata', {{ comments.emit_metadata | default: 0 | jsonify }});
+              giscusScript.setAttribute('data-input-position', {{ comments.input_position | default: 'top' | jsonify }});
+              giscusScript.setAttribute('data-theme', initialTheme || 'light');
+              giscusScript.setAttribute('data-lang', {{ comment_lang | jsonify }});
+              giscusScript.setAttribute('data-loading', 'lazy');
+              widget.appendChild(giscusScript);
+
+              if (window.__syncGiscusTheme) {
+                window.__syncGiscusTheme(rootTheme || (initialTheme === 'dark_dimmed' ? 'dark' : 'light'));
+              }
             }
 
-            // Fallback timeout in case events are missed
-            setTimeout(hideSkeleton, 5000);
-
-            var giscusScript = document.createElement('script');
-            giscusScript.src = 'https://giscus.app/client.js';
-            giscusScript.async = true;
-            giscusScript.crossOrigin = 'anonymous';
-            giscusScript.setAttribute('data-repo', {{ comments.repo | jsonify }});
-            giscusScript.setAttribute('data-repo-id', {{ comments.repo_id | jsonify }});
-            giscusScript.setAttribute('data-category', {{ comments.category | jsonify }});
-            giscusScript.setAttribute('data-category-id', {{ comments.category_id | jsonify }});
-            giscusScript.setAttribute('data-mapping', {{ comments.mapping | default: 'pathname' | jsonify }});
-            giscusScript.setAttribute('data-strict', {{ comments.strict | default: 0 | jsonify }});
-            giscusScript.setAttribute('data-reactions-enabled', {{ comments.reactions_enabled | default: 1 | jsonify }});
-            giscusScript.setAttribute('data-emit-metadata', {{ comments.emit_metadata | default: 0 | jsonify }});
-            giscusScript.setAttribute('data-input-position', {{ comments.input_position | default: 'top' | jsonify }});
-            giscusScript.setAttribute('data-theme', initialTheme || 'light');
-            giscusScript.setAttribute('data-lang', {{ comment_lang | jsonify }});
-            giscusScript.setAttribute('data-loading', 'lazy');
-            widget.appendChild(giscusScript);
-
-            if (window.__syncGiscusTheme) {
-              window.__syncGiscusTheme(rootTheme || (initialTheme === 'dark_dimmed' ? 'dark' : 'light'));
-            }
+            window.__loadGiscusComments = mountGiscus;
+            {% unless defer_comments %}
+            mountGiscus();
+            {% endunless %}
           })();
         </script>
       </div>

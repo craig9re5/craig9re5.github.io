@@ -44,10 +44,14 @@ const connectionCopy = document.querySelector("#connection-copy");
 const engineChip = document.querySelector("#engine-chip");
 const engineLabel = document.querySelector("#engine-label");
 const selectedTagsEl = document.querySelector("#selected-tags");
+const tagSuggestionsEl = document.querySelector("#tag-suggestions");
 const savePublishButton = document.querySelector("#save-publish-post");
 const downloadButton = document.querySelector("#download-post");
 const passwordInput = document.querySelector("#post-password");
+const togglePostPasswordBtn = document.querySelector("#toggle-post-password");
+const canvasPaperEl = document.querySelector(".canvas-paper");
 const ENCRYPTED_SIG = "::ENCRYPTED::";
+const LEGACY_CRYPTO_URL = "./crypto-js.min.js";
 const insertLocalImageButton = document.querySelector("#insert-local-image");
 const toolbarButtons = document.querySelectorAll("[data-action]");
 
@@ -111,7 +115,7 @@ const state = {
   slugTouched: false,
   selectedTags: [],
   availableTags: [],
-  hiddenPosts: new Set(),
+  localPreviewImages: new Map(),
   postsIndex: [],
   fileShas: new Map(),
   uiReady: false,
@@ -471,7 +475,7 @@ function buildExcerpt() {
   return excerptInput ? excerptInput.value.trim() : "";
 }
 
-function buildMarkdown() {
+async function buildMarkdown() {
   const title = titleInput.value.trim();
   const body = bodyInput.value.trim();
   const excerpt = buildExcerpt();
@@ -486,17 +490,19 @@ function buildMarkdown() {
 
   let finalExcerpt = excerpt;
   let finalBody = body;
-  if (password && typeof CryptoJS !== "undefined") {
+  if (password) {
+    if (!window.PostCrypto || typeof window.PostCrypto.encrypt !== "function") {
+      throw new Error("加密组件未加载，请刷新页面后重试。");
+    }
     lines.push("encrypted: true");
-    const plainTextToEncrypt = ENCRYPTED_SIG + "\n" + body;
-    const ciphertext = CryptoJS.AES.encrypt(plainTextToEncrypt, password).toString();
+    const ciphertext = await window.PostCrypto.encrypt(ENCRYPTED_SIG + "\n" + body, password);
     lines.push("encrypted_data: " + yamlString(ciphertext));
-    
+
     if (excerpt) {
-      const encryptedExcerpt = CryptoJS.AES.encrypt(ENCRYPTED_SIG + "\n" + excerpt, password).toString();
+      const encryptedExcerpt = await window.PostCrypto.encrypt(ENCRYPTED_SIG + "\n" + excerpt, password);
       lines.push("encrypted_excerpt: " + yamlString(encryptedExcerpt));
     }
-    
+
     finalExcerpt = "本文已加密保护，请点击标题输入密码访问内容。";
     finalBody = "> 本文已加密保护，请在浏览器中输入密码访问。";
   } else if (state.mode === "edit" && state.originalEncrypted && !state.isDecrypted && state.originalEncryptedData) {
@@ -574,11 +580,19 @@ function draftKeyFor(fileName) {
   return `${DRAFT_STORAGE_KEY}-${fileName || "create"}`;
 }
 
-function persistCurrentDraft() {
+function persistCurrentDraft(silent = true) {
   const currentSnapshot = captureEditorSnapshot();
   const key = draftKeyFor(state.mode === "edit" ? state.originalFileName : "create");
   if (isDirty()) {
-    localStorage.setItem(key, JSON.stringify(currentSnapshot));
+    try {
+      localStorage.setItem(key, JSON.stringify(currentSnapshot));
+      if (!silent) {
+        const now = new Date();
+        setStatus(`已自动保存草稿 ${pad(now.getHours())}:${pad(now.getMinutes())}`, "");
+      }
+    } catch {
+      // Ignore storage quota issues
+    }
   } else {
     localStorage.removeItem(key);
   }
@@ -610,8 +624,8 @@ function schedulePreview() {
 
   clearTimeout(draftPersistTimer);
   draftPersistTimer = setTimeout(() => {
-    persistCurrentDraft();
-  }, 800);
+    persistCurrentDraft(false);
+  }, 1200);
 }
 
 function flushPendingWork() {
@@ -650,6 +664,15 @@ function renderPreview() {
 
   if (typeof renderMarkdown === "function") {
     previewHost.innerHTML = renderMarkdown(rawBody);
+    // Substitute freshly uploaded/pasted images with local blob URLs so Cloud mode previews immediately
+    if (state.localPreviewImages.size > 0) {
+      previewHost.querySelectorAll("img").forEach((img) => {
+        const src = img.getAttribute("src");
+        if (src && state.localPreviewImages.has(src)) {
+          img.src = state.localPreviewImages.get(src);
+        }
+      });
+    }
   } else {
     previewHost.innerHTML = `<pre>${escapeHtml(rawBody)}</pre>`;
   }
@@ -670,6 +693,21 @@ function renderSelectedTags() {
     chip.innerHTML = `${escapeHtml(tag)} <button type="button" class="tag-remove-btn" data-toggle-tag="${escapeHtml(tag)}" aria-label="移除标签">✕</button>`;
     selectedTagsEl.appendChild(chip);
   });
+  renderTagSuggestions();
+}
+
+function renderTagSuggestions() {
+  if (!tagSuggestionsEl) return;
+  const remaining = state.availableTags.filter((tag) => !state.selectedTags.includes(tag)).slice(0, 8);
+  if (!remaining.length) {
+    tagSuggestionsEl.innerHTML = "";
+    tagSuggestionsEl.hidden = true;
+    return;
+  }
+  tagSuggestionsEl.hidden = false;
+  tagSuggestionsEl.innerHTML = remaining
+    .map((tag) => `<button type="button" class="tag-suggest-btn" data-suggest-tag="${escapeHtml(tag)}">+ #${escapeHtml(tag)}</button>`)
+    .join("");
 }
 
 function addTag(tag) {
@@ -790,6 +828,7 @@ async function loadPostsIndex() {
     state.postsIndex.forEach((p) => (p.tags || []).forEach((t) => tagSet.add(t)));
     state.availableTags = Array.from(tagSet);
 
+    renderTagSuggestions();
     renderPostList();
     return true;
   } catch (error) {
@@ -1000,23 +1039,35 @@ async function openPostForEditing(fileName) {
     let initialExcerpt = post.excerpt;
     let initialPassword = "";
 
-    if (post.encrypted && post.encrypted_data && typeof CryptoJS !== "undefined") {
+    if (post.encrypted && post.encrypted_data && window.PostCrypto) {
       const pwd = window.prompt(`文章《${post.title}》已加密，请输入密码以解密编辑（留空则不解密）：`);
       if (pwd) {
         try {
-          const decryptedBytes = CryptoJS.AES.decrypt(post.encrypted_data, pwd);
-          const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
+          const isOldV1 = window.PostCrypto.isLegacy(post.encrypted_data);
+          const decryptedText = await window.PostCrypto.decrypt(post.encrypted_data, pwd, {
+            legacyScriptUrl: LEGACY_CRYPTO_URL
+          });
           if (decryptedText.startsWith(ENCRYPTED_SIG)) {
             initialBody = decryptedText.slice(ENCRYPTED_SIG.length).replace(/^\n/, "");
             initialPassword = pwd;
             if (post.encrypted_excerpt) {
-              const decExBytes = CryptoJS.AES.decrypt(post.encrypted_excerpt, pwd);
-              const decExText = decExBytes.toString(CryptoJS.enc.Utf8);
-              if (decExText.startsWith(ENCRYPTED_SIG)) {
-                initialExcerpt = decExText.slice(ENCRYPTED_SIG.length).replace(/^\n/, "");
+              try {
+                const decExText = await window.PostCrypto.decrypt(post.encrypted_excerpt, pwd, {
+                  legacyScriptUrl: LEGACY_CRYPTO_URL
+                });
+                if (decExText.startsWith(ENCRYPTED_SIG)) {
+                  initialExcerpt = decExText.slice(ENCRYPTED_SIG.length).replace(/^\n/, "");
+                }
+              } catch {
+                // Keep empty excerpt fallback
               }
             }
-            setStatus("✅ 解密成功", "success");
+            setStatus(
+              isOldV1
+                ? "✅ 解密成功（旧版密文，再次保存将自动升级为 Web Crypto v2）"
+                : "✅ 解密成功 (Web Crypto v2)",
+              "success"
+            );
           } else {
             alert("密码错误，无法解密正文。");
           }
@@ -1083,18 +1134,87 @@ function switchToNewPost() {
 
 /* ---------------- Image Importing ---------------- */
 
+async function compressImageForUpload(file) {
+  const skipTypes = ["image/gif", "image/svg+xml"];
+  if (!file || !file.type.startsWith("image/") || skipTypes.includes(file.type)) {
+    return { blob: file, ext: (file.name.match(/\.[^.]+$/) || [".png"])[0].toLowerCase(), width: 0, height: 0 };
+  }
+
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxDim = 1600;
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      if (width > maxDim || height > maxDim) {
+        const scale = maxDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+
+      // If already a small WebP and within dimensions, keep as-is
+      if (file.type === "image/webp" && width === img.naturalWidth && file.size < 90 * 1024) {
+        resolve({ blob: file, ext: ".webp", width, height });
+        return;
+      }
+
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (blob && blob.size < file.size) {
+              resolve({ blob, ext: ".webp", width, height });
+            } else {
+              resolve({ blob: file, ext: (file.name.match(/\.[^.]+$/) || [".png"])[0].toLowerCase(), width, height });
+            }
+          },
+          "image/webp",
+          0.84
+        );
+      } catch {
+        resolve({ blob: file, ext: (file.name.match(/\.[^.]+$/) || [".png"])[0].toLowerCase(), width, height });
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve({ blob: file, ext: (file.name.match(/\.[^.]+$/) || [".png"])[0].toLowerCase(), width: 0, height: 0 });
+    };
+    img.src = url;
+  });
+}
+
+function uniqueImageFileName(originalName, ext) {
+  const baseRaw = (originalName || "image").replace(/\.[^.]+$/, "");
+  const cleaned = safeSlug(baseRaw) || "img";
+  const now = new Date();
+  const stamp = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}-${Math.random().toString(36).slice(2, 5)}`;
+  const genericNames = new Set(["image", "img", "blob", "photo", "picture", "screenshot", "pasted-image"]);
+  if (genericNames.has(cleaned) || /^img[-_]?\d+$/i.test(cleaned)) {
+    return `img-${stamp}${ext}`;
+  }
+  return `${cleaned}-${stamp.slice(-3)}${ext}`;
+}
+
 async function importImages(files) {
   if (!files || !files.length) return;
   ensureSlug();
   const assetSlug = getCurrentSlug();
-  
-  setStatus(`正在上传 ${files.length} 张图片...`, "");
 
-  for (const file of files) {
+  for (let i = 0; i < files.length; i += 1) {
+    const file = files[i];
     try {
-      const base64 = await readFileAsBase64(file);
-      const safeName = safeSlug(file.name.replace(/\.[^.]+$/, "")) + (file.name.match(/\.[^.]+$/) ? file.name.match(/\.[^.]+$/)[0].toLowerCase() : ".png");
-      
+      setStatus(`正在压缩并上传图片 (${i + 1}/${files.length})...`, "");
+      const { blob, ext, width, height } = await compressImageForUpload(file);
+      const base64 = await readFileAsBase64(blob);
+      const safeName = uniqueImageFileName(file.name, ext);
+      const previewUrl = URL.createObjectURL(blob);
+
       let webPath = "";
       if (state.engine === ENGINE_LOCAL && state.serviceReady) {
         const res = await fetch("/api/images/import", {
@@ -1128,9 +1248,16 @@ async function importImages(files) {
         webPath = `/assets/posts/${assetSlug}/${safeName}`;
       }
 
-      insertAtSelection(`\n![${safeName}](${webPath})\n`);
+      state.localPreviewImages.set(webPath, previewUrl);
+      const altText = safeName.replace(/\.[^.]+$/, "");
+      const snippet = width && height
+        ? `\n<img src="${webPath}" alt="${altText}" loading="lazy" decoding="async" width="${width}" height="${height}">\n`
+        : `\n![${altText}](${webPath})\n`;
+      insertAtSelection(snippet);
+      state.lastRenderedBody = null;
       schedulePreview();
-      setStatus(`图片 ${safeName} 上传成功！`, "success");
+      const savedKb = Math.max(1, Math.round(blob.size / 1024));
+      setStatus(`✅ 图片已压缩并上传 (${savedKb} KB)`, "success");
     } catch (err) {
       setStatus(`图片上传失败：${err.message}`, "error");
     }
@@ -1201,11 +1328,12 @@ async function publishPost() {
   ensureSlug();
   const slug = getCurrentSlug();
   const fileName = buildFileName();
-  const markdown = buildMarkdown();
+  const excerpt = buildExcerpt();
 
-  setPublishingState(true, "🚀 正在提交并推送到 GitHub...");
+  setPublishingState(true, "🚀 正在加密并提交到 GitHub...");
 
   try {
+    const markdown = await buildMarkdown();
     if (state.engine === ENGINE_LOCAL && state.serviceReady) {
       // Step 1: Save local file
       const saveRes = await fetch("/api/posts/save", {
@@ -1368,12 +1496,13 @@ async function testGitHubToken(token, statusTarget) {
 /* ---------------- Connection & Initialization ---------------- */
 
 async function initEngineConnection() {
-  // Check user preferred engine or try local first
-  const preferredEngine = localStorage.getItem(ENGINE_STORAGE_KEY) || ENGINE_LOCAL;
-  
-  if (preferredEngine === ENGINE_LOCAL) {
+  const isLocalHost = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+  const preferredEngine = localStorage.getItem(ENGINE_STORAGE_KEY) || (isLocalHost ? ENGINE_LOCAL : ENGINE_CLOUD);
+
+  // Skip local /status probe immediately when running on GitHub Pages / mobile
+  if (isLocalHost && preferredEngine === ENGINE_LOCAL) {
     try {
-      const response = await fetch("/status", { signal: AbortSignal.timeout(2000) });
+      const response = await fetch("/status", { signal: AbortSignal.timeout(1500) });
       const result = await response.json();
       if (response.ok && result.ok && result.requestToken) {
         state.engine = ENGINE_LOCAL;
@@ -1389,7 +1518,7 @@ async function initEngineConnection() {
     }
   }
 
-  // Fallback to Cloud Engine
+  // Cloud Engine
   state.engine = ENGINE_CLOUD;
   state.serviceReady = false;
   updateEngineDisplay();
@@ -1458,9 +1587,35 @@ function handleToolbarAction(action) {
 /* ---------------- Event Listeners Setup ---------------- */
 
 function initEventListeners() {
-  // Save / Publish
+  // Save / Publish & Export .md
   if (savePublishButton) {
     savePublishButton.addEventListener("click", publishPost);
+  }
+  if (downloadButton) {
+    downloadButton.addEventListener("click", async () => {
+      try {
+        ensureSlug();
+        const fileName = buildFileName() || "draft-post.md";
+        const markdown = await buildMarkdown();
+        const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setStatus(`已导出 ${fileName}`, "success");
+      } catch (err) {
+        setStatus("导出失败：" + err.message, "error");
+      }
+    });
+  }
+  if (togglePostPasswordBtn && passwordInput) {
+    togglePostPasswordBtn.addEventListener("click", () => {
+      passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+    });
   }
 
 
@@ -1495,10 +1650,18 @@ function initEventListeners() {
     mobileCameraBtn.addEventListener("click", () => cameraPicker.click());
   }
   if (imagePicker) {
-    imagePicker.addEventListener("change", (e) => importImages(Array.from(e.target.files || [])));
+    imagePicker.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) importImages(files);
+    });
   }
   if (cameraPicker) {
-    cameraPicker.addEventListener("change", (e) => importImages(Array.from(e.target.files || [])));
+    cameraPicker.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) importImages(files);
+    });
   }
 
   // Paste & Drag image
@@ -1511,11 +1674,53 @@ function initEventListeners() {
     }
   });
 
-  bodyInput?.addEventListener("drop", (e) => {
-    const files = Array.from(e.dataTransfer?.files || []).filter((f) => f.type.startsWith("image/"));
-    if (files.length) {
+  if (bodyInput) {
+    bodyInput.addEventListener("dragover", (e) => {
+      if (e.dataTransfer?.types && Array.from(e.dataTransfer.types).includes("Files")) {
+        e.preventDefault();
+        canvasPaperEl?.classList.add("is-dragover");
+      }
+    });
+    bodyInput.addEventListener("dragleave", () => {
+      canvasPaperEl?.classList.remove("is-dragover");
+    });
+    bodyInput.addEventListener("drop", (e) => {
+      canvasPaperEl?.classList.remove("is-dragover");
+      const files = Array.from(e.dataTransfer?.files || []).filter((f) => f.type.startsWith("image/"));
+      if (files.length) {
+        e.preventDefault();
+        importImages(files);
+      }
+    });
+    // Editor-native Markdown shortcuts: Ctrl+B, Ctrl+I, Ctrl+K, Tab indent
+    bodyInput.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        insertAtSelection("  ");
+        schedulePreview();
+        return;
+      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "b") {
+        e.preventDefault();
+        handleToolbarAction("bold");
+      } else if (k === "i") {
+        e.preventDefault();
+        handleToolbarAction("italic");
+      } else if (k === "k") {
+        e.preventDefault();
+        handleToolbarAction("link");
+      }
+    });
+  }
+
+  // Warn before closing tab with unsaved edits
+  window.addEventListener("beforeunload", (e) => {
+    if (isDirty() && !state.publishing) {
+      persistCurrentDraft(true);
       e.preventDefault();
-      importImages(files);
+      e.returnValue = "";
     }
   });
 
@@ -1530,6 +1735,10 @@ function initEventListeners() {
   selectedTagsEl?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-toggle-tag]");
     if (btn) toggleTag(btn.dataset.toggleTag);
+  });
+  tagSuggestionsEl?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-suggest-tag]");
+    if (btn) addTag(btn.dataset.suggestTag);
   });
 
   // Post List Click Delegation
@@ -1550,11 +1759,23 @@ function initEventListeners() {
           const result = await res.json().catch(() => ({}));
           if (result && result.message) deleteMsg = result.message;
         } else {
-          const sha = state.fileShas.get(fileName);
-          await fetchGhApi(`/repos/${GH_OWNER}/${GH_REPO}/contents/_posts/${encodeURIComponent(fileName)}`, {
+          let sha = state.fileShas.get(fileName);
+          if (!sha) {
+            const check = await fetchGhApi(`/repos/${GH_OWNER}/${GH_REPO}/contents/_posts/${encodeURIComponent(fileName)}?ref=${GH_BRANCH}`);
+            if (check.response.ok && check.data.sha) sha = check.data.sha;
+          }
+          if (!sha) {
+            setStatus(`删除失败：无法获取 ${fileName} 的文件 SHA`, "error");
+            return;
+          }
+          const delRes = await fetchGhApi(`/repos/${GH_OWNER}/${GH_REPO}/contents/_posts/${encodeURIComponent(fileName)}`, {
             method: "DELETE",
             body: JSON.stringify({ message: `post: delete ${fileName}`, sha, branch: GH_BRANCH })
           });
+          if (!delRes.response.ok) {
+            setStatus(`云端删除失败：${delRes.data?.message || delRes.response.status}`, "error");
+            return;
+          }
           deleteMsg = `已在云端删除 ${fileName}`;
         }
         await loadPostsIndex();

@@ -55,9 +55,9 @@ lang: en-US
     </div>
 
     {% if site.posts and site.posts.size > 0 %}
-    <div class="post-grid" data-local-post-list="home" data-visible-limit="3">
-      {% for post in site.posts %}
-      <article class="post-card" data-local-post-item data-post-file="{{ post.name | escape }}"{% if forloop.index > 3 %} hidden{% endif %}>
+    <div class="post-grid">
+      {% for post in site.posts limit: 3 %}
+      <article class="post-card">
         <div class="post-card-top">
           <p class="post-meta">{{ post.date | date: "%b %-d, %Y" }}</p>
           {% if post.encrypted %}
@@ -74,48 +74,8 @@ lang: en-US
       </article>
       {% endfor %}
     </div>
-    <p class="empty-state local-post-empty" data-local-post-empty hidden>All posts are hidden on this browser.</p>
     {% else %}
     <p class="empty-state">The archive is empty for now. The first post will show up here automatically.</p>
     {% endif %}
   </section>
-
-  <section class="content-section todo-section" id="todo-section">
-    <div class="section-heading todo-section-heading">
-      <div>
-        <p class="section-label">Local only</p>
-        <h2>TODO</h2>
-      </div>
-      <div class="todo-heading-actions">
-        <span class="todo-count-badge" id="todo-count-badge" hidden>0 tasks</span>
-        <button class="todo-toggle-btn" id="todo-toggle-btn" type="button" aria-expanded="true" aria-controls="home-todo-card">
-          <span class="todo-toggle-text">Collapse</span>
-          <svg class="todo-toggle-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="home-todo-card" class="todo-card" data-storage-key="home-todo-v1">
-      <form class="todo-form" novalidate>
-        <label class="todo-input-wrap" for="home-todo-input">
-          <span class="sr-only">Add a todo item</span>
-          <input id="home-todo-input" class="todo-input" name="todo" type="text" maxlength="180" placeholder="Add a task for this machine">
-        </label>
-        <label class="todo-due-field" for="home-todo-due">
-          <span class="todo-due-label">Due</span>
-          <input id="home-todo-due" class="todo-due-input" name="due" type="datetime-local" aria-label="Task deadline">
-        </label>
-        <button class="button-link todo-submit" type="submit">Add</button>
-      </form>
-
-      <p class="todo-status" role="status" aria-live="polite"></p>
-      <ul class="todo-list" aria-label="Local todo list"></ul>
-      <p class="todo-empty empty-state">No local tasks yet.</p>
-    </div>
-  </section>
 </div>
-
-{% assign asset_version = site.time | date: '%s' %}
-<script src="{{ '/assets/js/home-todo.js?v=' | append: asset_version | relative_url }}" defer></script>

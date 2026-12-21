@@ -11,6 +11,10 @@ theme: jekyll-theme-cayman
 show_downloads: false
 permalink: pretty
 markdown: kramdown
+asset_version: "20261221"
+sass:
+  style: compressed
+  sourcemap: never
 comments:
   enabled: true
   provider: giscus
@@ -29,6 +33,10 @@ exclude:
   - tools
   - tmp
   - docs
+  - test
+  - .agents
+  - .claude
+  - .codex
   - .jekyll-cache
   - _site
   - README.md

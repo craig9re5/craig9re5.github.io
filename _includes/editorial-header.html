@@ -56,30 +56,6 @@
             </svg>
           </a>
         </li>
-        <li class="ed-nav-dropdown" hidden>
-          <button
-            id="ed-posts-trigger"
-            class="ed-dropdown-trigger"
-            type="button"
-            aria-expanded="false"
-            aria-controls="ed-posts-menu"
-            popovertarget="ed-posts-menu"
-          >
-            <span>Essays</span>
-            <svg class="ed-dropdown-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-              <path d="M4.2 6.2 8 10l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <ul id="ed-posts-menu" class="ed-dropdown-list">
-            {% assign public_posts = site.posts | where_exp: "item", "item.encrypted != true" %}
-            {% for post in public_posts limit: 4 %}
-            <li>
-              <a href="{{ post.url | relative_url }}" lang="{{ post.lang | default: 'zh-Hans' }}">{{ post.title }}</a>
-            </li>
-            {% endfor %}
-            <li class="ed-dropdown-divider"><a href="{{ '/archive/' | relative_url }}">Browse all posts &rarr;</a></li>
-          </ul>
-        </li>
         <li class="ed-composer-item" data-composer-item hidden>
           <a class="ed-composer-link" href="http://127.0.0.1:4173/post-composer.html" data-composer-link hidden>Write</a>
         </li>

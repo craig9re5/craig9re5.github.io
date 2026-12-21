@@ -7,7 +7,7 @@
 {% if page.url == '/' or page.layout == 'home' %}
   {% assign is_home_page = true %}
 {% endif %}
-{% assign asset_version = site.time | date: '%s' %}
+{% assign asset_version = site.asset_version | default: '20261221' %}
 <!DOCTYPE html>
 <html lang="{{ current_lang }}">
   <head>
@@ -46,33 +46,43 @@
         } else {
           root.setAttribute('data-theme', 'light');
         }
+
+        var sheets = {
+          classicBase: {{ '/assets/css/style.css?v=' | append: asset_version | relative_url | jsonify }},
+          classicCustom: {{ '/assets/css/custom.css?v=' | append: asset_version | relative_url | jsonify }},
+          editorial: {{ '/assets/css/editorial-site.css?v=' | append: asset_version | relative_url | jsonify }}
+        };
+        window.__siteStylesheets = sheets;
+
+        function injectStylesheet(id, href) {
+          var link = document.createElement('link');
+          link.id = id;
+          link.rel = 'stylesheet';
+          link.href = href;
+          document.head.appendChild(link);
+        }
+
+        if (style === 'classic') {
+          injectStylesheet('css-classic-base', sheets.classicBase);
+          injectStylesheet('css-classic-custom', sheets.classicCustom);
+        } else {
+          injectStylesheet('css-editorial', sheets.editorial);
+        }
       })();
     </script>
+    <noscript>
+      <link rel="stylesheet" href="{{ '/assets/css/editorial-site.css?v=' | append: asset_version | relative_url }}">
+    </noscript>
     {% seo %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@400;500;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@400;500;700&amp;display=swap"></noscript>
-    <link id="css-classic-base" rel="stylesheet" media="not all" href="{{ '/assets/css/style.css?v=' | append: asset_version | relative_url }}" onload="if(document.documentElement.getAttribute('data-style')!=='classic')this.disabled=true">
-    <link id="css-classic-custom" rel="stylesheet" media="not all" href="{{ '/assets/css/custom.css?v=' | append: asset_version | relative_url }}" onload="if(document.documentElement.getAttribute('data-style')!=='classic')this.disabled=true">
-    <link id="css-editorial" rel="stylesheet" media="all" href="{{ '/assets/css/editorial-site.css?v=' | append: asset_version | relative_url }}" onload="if(document.documentElement.getAttribute('data-style')==='classic')this.disabled=true">
-    <script>
-      (function () {
-        var isClassic = document.documentElement.getAttribute('data-style') === 'classic';
-        var classicA = document.getElementById('css-classic-base');
-        var classicB = document.getElementById('css-classic-custom');
-        var editorialCss = document.getElementById('css-editorial');
-        if (classicA) classicA.media = isClassic ? 'all' : 'not all';
-        if (classicB) classicB.media = isClassic ? 'all' : 'not all';
-        if (editorialCss) editorialCss.media = isClassic ? 'not all' : 'all';
-      })();
-    </script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;display=swap"></noscript>
     <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
     {% include favicon.html %}
   </head>
   <body class="page-lang-{{ current_lang | slugify }}{% if is_home_page %} page-home{% else %} page-interior{% endif %}" data-page-lang="{{ current_lang }}">
     <a id="skip-to-content" href="#content">Skip to content</a>
-    <script src="{{ '/assets/js/local-post-visibility.js?v=' | append: asset_version | relative_url }}"></script>
 
     <header class="page-header classic-only" role="banner">
       <p class="project-name">{{ site.title | default: site.github.repository_name }}</p>
@@ -96,8 +106,6 @@
       </svg>
     </button>
     <script src="{{ '/assets/js/site-theme.js?v=' | append: asset_version | relative_url }}" defer></script>
-    <script src="{{ '/assets/js/editorial-site.js?v=' | append: asset_version | relative_url }}" defer></script>
-    <script src="{{ '/assets/js/site-effects.js?v=' | append: asset_version | relative_url }}" defer></script>
   </body>
 </html>
 {%- endif %}
