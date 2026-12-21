@@ -15,15 +15,6 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    {% seo %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@400;500;700&amp;display=swap">
-    <link id="css-classic-base" rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: asset_version | relative_url }}">
-    <link id="css-classic-custom" rel="stylesheet" href="{{ '/assets/css/custom.css?v=' | append: asset_version | relative_url }}">
-    <link id="css-editorial" rel="stylesheet" href="{{ '/assets/css/editorial-site.css?v=' | append: asset_version | relative_url }}">
-    <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
-    {% include favicon.html %}
     <script>
       (function () {
         var root = document.documentElement;
@@ -43,12 +34,6 @@
           style = 'editorial';
         }
         root.setAttribute('data-style', style);
-        var classicA = document.getElementById('css-classic-base');
-        var classicB = document.getElementById('css-classic-custom');
-        var editorialCss = document.getElementById('css-editorial');
-        if (classicA) classicA.disabled = style !== 'classic';
-        if (classicB) classicB.disabled = style !== 'classic';
-        if (editorialCss) editorialCss.disabled = style !== 'editorial';
 
         var savedTheme = null;
         try {
@@ -63,6 +48,27 @@
         }
       })();
     </script>
+    {% seo %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@400;500;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@400;500;700&amp;display=swap"></noscript>
+    <link id="css-classic-base" rel="stylesheet" media="not all" href="{{ '/assets/css/style.css?v=' | append: asset_version | relative_url }}" onload="if(document.documentElement.getAttribute('data-style')!=='classic')this.disabled=true">
+    <link id="css-classic-custom" rel="stylesheet" media="not all" href="{{ '/assets/css/custom.css?v=' | append: asset_version | relative_url }}" onload="if(document.documentElement.getAttribute('data-style')!=='classic')this.disabled=true">
+    <link id="css-editorial" rel="stylesheet" media="all" href="{{ '/assets/css/editorial-site.css?v=' | append: asset_version | relative_url }}" onload="if(document.documentElement.getAttribute('data-style')==='classic')this.disabled=true">
+    <script>
+      (function () {
+        var isClassic = document.documentElement.getAttribute('data-style') === 'classic';
+        var classicA = document.getElementById('css-classic-base');
+        var classicB = document.getElementById('css-classic-custom');
+        var editorialCss = document.getElementById('css-editorial');
+        if (classicA) classicA.media = isClassic ? 'all' : 'not all';
+        if (classicB) classicB.media = isClassic ? 'all' : 'not all';
+        if (editorialCss) editorialCss.media = isClassic ? 'not all' : 'all';
+      })();
+    </script>
+    <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
+    {% include favicon.html %}
   </head>
   <body class="page-lang-{{ current_lang | slugify }}{% if is_home_page %} page-home{% else %} page-interior{% endif %}" data-page-lang="{{ current_lang }}">
     <a id="skip-to-content" href="#content">Skip to content</a>

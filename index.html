@@ -117,4 +117,5 @@ lang: en-US
   </section>
 </div>
 
-<script src="{{ '/assets/js/home-todo.js' | relative_url }}"></script>
+{% assign asset_version = site.time | date: '%s' %}
+<script src="{{ '/assets/js/home-todo.js?v=' | append: asset_version | relative_url }}" defer></script>

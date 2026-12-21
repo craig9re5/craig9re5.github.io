@@ -12,10 +12,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="{{ page.original_post_url | default: page.url | absolute_url }}">
     <title>{{ page.title | escape }} · Sample Preview | {{ site.title | escape }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@500;600;700&amp;family=Outfit:wght@500;600;700&amp;display=swap">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@500;600;700&amp;family=Outfit:wght@500;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Noto+Serif+SC:wght@500;600;700&amp;family=Outfit:wght@500;600;700&amp;display=swap"></noscript>
     <link rel="stylesheet" href="{{ '/assets/css/editorial-sample.css?v=' | append: asset_version | relative_url }}">
     {% include favicon.html %}
     <script>

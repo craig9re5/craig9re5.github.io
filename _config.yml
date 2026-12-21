@@ -28,6 +28,7 @@ comments:
 exclude:
   - tools
   - tmp
+  - docs
   - .jekyll-cache
   - _site
   - README.md

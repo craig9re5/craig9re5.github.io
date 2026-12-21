@@ -23,13 +23,54 @@
     var nextStyle = normalizedStyle(style);
     root.setAttribute('data-style', nextStyle);
 
+    var isClassic = nextStyle === 'classic';
     var classicA = document.getElementById('css-classic-base');
     var classicB = document.getElementById('css-classic-custom');
     var editorialCss = document.getElementById('css-editorial');
 
-    if (classicA) classicA.disabled = nextStyle !== 'classic';
-    if (classicB) classicB.disabled = nextStyle !== 'classic';
-    if (editorialCss) editorialCss.disabled = nextStyle !== 'editorial';
+    if (isClassic) {
+      if (classicA) {
+        classicA.disabled = false;
+        classicA.media = 'all';
+      }
+      if (classicB) {
+        classicB.disabled = false;
+        classicB.media = 'all';
+      }
+      var disableEditorial = function () {
+        if (document.documentElement.getAttribute('data-style') !== 'classic') return;
+        if (editorialCss) {
+          editorialCss.media = 'not all';
+          editorialCss.disabled = true;
+        }
+      };
+      if (classicB && !classicB.sheet) {
+        classicB.addEventListener('load', disableEditorial, { once: true });
+      } else {
+        disableEditorial();
+      }
+    } else {
+      if (editorialCss) {
+        editorialCss.disabled = false;
+        editorialCss.media = 'all';
+      }
+      var disableClassic = function () {
+        if (document.documentElement.getAttribute('data-style') === 'classic') return;
+        if (classicA) {
+          classicA.media = 'not all';
+          classicA.disabled = true;
+        }
+        if (classicB) {
+          classicB.media = 'not all';
+          classicB.disabled = true;
+        }
+      };
+      if (editorialCss && !editorialCss.sheet) {
+        editorialCss.addEventListener('load', disableClassic, { once: true });
+      } else {
+        disableClassic();
+      }
+    }
 
     if (persist) {
       try {

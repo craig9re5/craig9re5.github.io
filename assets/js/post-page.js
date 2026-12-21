@@ -80,11 +80,14 @@
   }
 
   /* ---------------- Code Block Enhancement ---------------- */
+  var codeBlockCounter = 0;
+
   function enhanceCodeBlocks() {
     var codeBlocks = document.querySelectorAll('.post-body pre');
     codeBlocks.forEach(function (pre) {
       if (pre.closest('.code-block-wrapper')) return;
 
+      codeBlockCounter += 1;
       var wrapper = document.createElement('div');
       wrapper.className = 'code-block-wrapper';
       pre.parentNode.insertBefore(wrapper, pre);
@@ -114,10 +117,16 @@
       var header = document.createElement('div');
       header.className = 'code-block-header';
 
+      var badgeId = 'code-lang-badge-' + codeBlockCounter;
       var langBadge = document.createElement('span');
+      langBadge.id = badgeId;
       langBadge.className = 'code-lang-badge';
       langBadge.textContent = lang ? lang.toUpperCase() : 'CODE';
       header.appendChild(langBadge);
+
+      pre.setAttribute('tabindex', '0');
+      pre.setAttribute('role', 'region');
+      pre.setAttribute('aria-labelledby', badgeId);
 
       var copyBtn = document.createElement('button');
       copyBtn.type = 'button';
@@ -171,22 +180,101 @@
     });
   }
 
+  /* ---------------- Accessible Article Image Lightbox ---------------- */
+  var lightboxBound = false;
+
+  function openLightboxForImage(img) {
+    var dialog = document.getElementById('post-image-lightbox');
+    var modalImg = document.getElementById('post-lightbox-img');
+    var captionEl = document.getElementById('post-lightbox-caption');
+    if (!dialog || !modalImg || typeof dialog.showModal !== 'function') return;
+
+    var src = img.currentSrc || img.getAttribute('src') || '';
+    if (!src) return;
+
+    var alt = (img.getAttribute('alt') || '').trim();
+    var figure = img.closest('figure');
+    var figcap = figure ? figure.querySelector('figcaption') : null;
+    var captionText = figcap ? figcap.textContent.trim() : alt && alt !== 'image' && alt !== 'image.png' ? alt : '';
+
+    modalImg.src = src;
+    modalImg.alt = alt || captionText || 'Expanded article image';
+
+    if (captionEl) {
+      captionEl.textContent = captionText;
+      captionEl.hidden = !captionText;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+  }
+
+  function initImageLightbox() {
+    if (lightboxBound) return;
+    var dialog = document.getElementById('post-image-lightbox');
+    if (!dialog) return;
+    lightboxBound = true;
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', function (event) {
+        if (event.target !== dialog) return;
+        var rect = dialog.getBoundingClientRect();
+        var isDialogContent =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (isDialogContent) return;
+        dialog.close();
+      });
+    }
+  }
+
+  function enhancePostImages() {
+    initImageLightbox();
+    var dialog = document.getElementById('post-image-lightbox');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    var images = document.querySelectorAll('.post-body img, .post-hero-image');
+    images.forEach(function (img) {
+      if (img.closest('a, button, .post-zoom-trigger')) return;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'post-zoom-trigger';
+      var alt = (img.getAttribute('alt') || '').trim();
+      btn.setAttribute(
+        'aria-label',
+        alt && alt !== 'image' && alt !== 'image.png' ? 'Expand image: ' + alt : 'Expand image'
+      );
+
+      img.parentNode.insertBefore(btn, img);
+      btn.appendChild(img);
+
+      btn.addEventListener('click', function () {
+        openLightboxForImage(img);
+      });
+    });
+  }
+
   // Export for dynamic content (e.g. encrypted post decryption)
   window.enhanceCodeBlocks = enhanceCodeBlocks;
   window.enhancePostTables = enhancePostTables;
+  window.enhancePostImages = enhancePostImages;
 
   /* ---------------- Initialization ---------------- */
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      initReadingProgress();
-      initLocalEdit();
-      enhanceCodeBlocks();
-      enhancePostTables();
-    });
-  } else {
+  function bootPostPage() {
     initReadingProgress();
     initLocalEdit();
     enhanceCodeBlocks();
     enhancePostTables();
+    enhancePostImages();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootPostPage);
+  } else {
+    bootPostPage();
   }
 })();

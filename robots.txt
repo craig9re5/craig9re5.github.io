@@ -8,6 +8,8 @@ User-agent: *
 Disallow: /
 {%- else -%}
 Allow: /
+Disallow: /test/
+Disallow: /composer/
 
 Sitemap: {{ '/sitemap.xml' | absolute_url }}
 {%- endif %}

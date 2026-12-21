@@ -4,6 +4,7 @@ layout: default
 
 {% include site-nav.html %}
 
+{% assign asset_version = site.time | date: '%s' %}
 {% assign current_lang = page.lang | default: site.lang | default: 'en' %}
 {% assign clean_content = content | strip_html %}
 {% assign word_count = clean_content | number_of_words %}
@@ -19,6 +20,11 @@ layout: default
 {% endif %}
 {% assign canonical_post_url = site.url | append: page.url %}
 {% assign primary_category = page.breadcrumb_category %}
+{% assign primary_category_href = '/archive/' %}
+{% if page.tags and page.tags.size > 0 %}
+  {% assign first_tag_slug = page.tags.first | downcase | url_encode %}
+  {% assign primary_category_href = '/archive/?tag=' | append: first_tag_slug %}
+{% endif %}
 {% if primary_category == nil or primary_category == "" %}
   {% if page.tags and page.tags.size > 0 %}
     {% assign primary_category = page.tags.first | capitalize %}
@@ -37,7 +43,7 @@ layout: default
           <nav class="ed-breadcrumbs editorial-only" aria-label="Breadcrumbs">
             <ol>
               <li><a href="{{ '/' | relative_url }}">Blog</a></li>
-              <li><a href="{{ '/archive/' | relative_url }}">{{ primary_category }}</a></li>
+              <li><a href="{{ primary_category_href | relative_url }}">{{ primary_category }}</a></li>
               <li><a href="{{ page.url | relative_url }}" aria-current="page">{{ page.title | truncate: 28 }}</a></li>
             </ol>
           </nav>
@@ -57,12 +63,19 @@ layout: default
             <span class="ed-meta-pipe editorial-only" aria-hidden="true"></span>
             <span class="ed-published-prefix editorial-only">Published on</span>
             <time class="post-date" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
-            {% unless page.encrypted %}
+            {% if page.encrypted %}
+            <span id="decrypted-post-stats" class="decrypted-post-stats" hidden>
+              <span class="meta-sep" aria-hidden="true">&bull;</span>
+              <span class="post-word-count" id="decrypted-word-count"></span>
+              <span class="meta-sep" aria-hidden="true">&bull;</span>
+              <span class="post-reading-time" id="decrypted-reading-time"></span>
+            </span>
+            {% else %}
             <span class="meta-sep" aria-hidden="true">&bull;</span>
             <span class="post-word-count">{{ count_stat }}</span>
             <span class="meta-sep" aria-hidden="true">&bull;</span>
             <span class="post-reading-time">{{ reading_stat }}</span>
-            {% endunless %}
+            {% endif %}
           </div>
 
           <div class="post-local-edit" id="post-local-edit" data-post-file="{{ page.name | escape }}" hidden>
@@ -175,7 +188,8 @@ layout: default
               {% if page.tags and page.tags.size > 0 %}
               <div class="ed-rail-tags">
                 {% for tag in page.tags limit: 4 %}
-                <span class="ed-rail-tag">#{{ tag }}</span>
+                {% assign rail_tag_slug = tag | downcase | url_encode %}
+                <a class="ed-rail-tag" href="{{ '/archive/?tag=' | append: rail_tag_slug | relative_url }}">#{{ tag }}</a>
                 {% endfor %}
               </div>
               {% else %}
@@ -227,7 +241,8 @@ layout: default
           {% if page.tags and page.tags.size > 0 %}
           <ul class="post-tags-bar editorial-only" role="list" aria-label="Article tags">
             {% for tag in page.tags %}
-            <li><span class="ed-tag-pill">#{{ tag }}</span></li>
+            {% assign pill_tag_slug = tag | downcase | url_encode %}
+            <li><a class="ed-tag-pill" href="{{ '/archive/?tag=' | append: pill_tag_slug | relative_url }}">#{{ tag }}</a></li>
             {% endfor %}
           </ul>
           {% endif %}
@@ -269,26 +284,48 @@ layout: default
   </div>
 </article>
 
-<script src="{{ '/assets/js/post-page.js' | relative_url }}" defer></script>
+<dialog id="post-image-lightbox" class="post-image-lightbox" closedby="any" aria-label="Expanded article image">
+  <div class="post-lightbox-stage">
+    <form method="dialog" class="post-lightbox-toolbar">
+      <button type="submit" class="post-lightbox-close" aria-label="Close expanded image">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Close</span>
+      </button>
+    </form>
+    <figure class="post-lightbox-figure">
+      <img id="post-lightbox-img" class="post-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+      <figcaption id="post-lightbox-caption" class="post-lightbox-caption" hidden></figcaption>
+    </figure>
+  </div>
+</dialog>
+
+<script src="{{ '/assets/js/post-page.js?v=' | append: asset_version | relative_url }}" defer></script>
 
 {% if page.encrypted %}
-<!-- Load CryptoJS from jsdelivr -->
-<script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js" integrity="sha384-mukV+7j0qBy/lE+ujV57q4g2TNuk05BkKqq02xNChSjuCwaNOoQVi5uaJFiXik3A" crossorigin="anonymous"></script>
-<!-- Load post composer renderer -->
-<script src="{{ '/composer/renderer.js' | relative_url }}"></script>
+<script src="{{ '/composer/crypto-js.min.js?v=' | append: asset_version | relative_url }}"></script>
+<script src="{{ '/composer/renderer.js?v=' | append: asset_version | relative_url }}"></script>
 
 <script>
   (function () {
     const ENCRYPTED_SIG = "::ENCRYPTED::";
     const ciphertext = {{ page.encrypted_data | jsonify }};
+    const postLang = {{ current_lang | jsonify }};
     const decryptWarning = document.getElementById("encrypted-warning");
     const decryptedBody = document.getElementById("decrypted-post-body");
     const commentsWrapper = document.getElementById("comments-wrapper");
     const passwordInput = document.getElementById("decrypt-password-input");
     const decryptBtn = document.getElementById("decrypt-btn");
     const errorMsg = document.getElementById("decrypt-error-msg");
+    const statsWrap = document.getElementById("decrypted-post-stats");
+    const wordCountEl = document.getElementById("decrypted-word-count");
+    const readingTimeEl = document.getElementById("decrypted-reading-time");
 
-    function syncErrorState(isError) {
+    function syncErrorState(isError, customMessage) {
+      if (errorMsg) {
+        errorMsg.textContent = customMessage || "密码错误，请重新输入。";
+      }
       passwordInput.setAttribute("aria-invalid", isError ? "true" : "false");
       if (isError) {
         passwordInput.setAttribute("aria-describedby", "decrypt-error-msg");
@@ -298,11 +335,35 @@ layout: default
       errorMsg.hidden = !isError;
     }
 
+    function updateDecryptedStats() {
+      if (!statsWrap || !wordCountEl || !readingTimeEl || !decryptedBody) return;
+      const plain = (decryptedBody.textContent || "").trim();
+      if (!plain) return;
+      const isCjk = postLang === "zh-Hans" || postLang === "zh" || postLang === "ja";
+      if (isCjk) {
+        const chars = plain.replace(/\s+/g, "").length;
+        const mins = Math.max(1, Math.floor(chars / 350));
+        wordCountEl.textContent = chars + " 字";
+        readingTimeEl.textContent = mins + " 分钟阅读";
+      } else {
+        const words = plain.split(/\s+/).filter(Boolean).length;
+        const mins = Math.max(1, Math.floor(words / 200));
+        wordCountEl.textContent = words + " words";
+        readingTimeEl.textContent = mins + " min read";
+      }
+      statsWrap.hidden = false;
+    }
+
     function doDecrypt() {
       const password = passwordInput.value.trim();
       if (!password) {
         syncErrorState(true);
         passwordInput.focus();
+        return;
+      }
+
+      if (typeof CryptoJS === "undefined" || typeof renderMarkdown !== "function") {
+        syncErrorState(true, "解密组件加载异常，请刷新页面后重试。");
         return;
       }
 
@@ -316,12 +377,16 @@ layout: default
           decryptedBody.innerHTML = renderedHtml;
           decryptWarning.style.display = "none";
           decryptedBody.style.display = "block";
+          updateDecryptedStats();
 
           if (typeof window.enhanceCodeBlocks === "function") {
             window.enhanceCodeBlocks();
           }
           if (typeof window.enhancePostTables === "function") {
             window.enhancePostTables();
+          }
+          if (typeof window.enhancePostImages === "function") {
+            window.enhancePostImages();
           }
           if (typeof window.refreshEditorialToc === "function") {
             window.refreshEditorialToc();
@@ -341,7 +406,7 @@ layout: default
           return;
         }
       } catch (e) {
-        // decryption failed
+        // Invalid UTF-8 or cipher padding mismatch indicates wrong password
       }
 
       syncErrorState(true);

@@ -1454,6 +1454,51 @@
     fill: var(--ink-muted);
   }
 
+  .archive-tag-bar {
+    margin-block-start: 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .archive-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 2.125rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-sheet);
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+
+    &:hover {
+      background-color: var(--bg-chip);
+      border-color: var(--border-ui);
+      color: var(--ink-primary);
+    }
+
+    &.is-active,
+    &[aria-pressed="true"] {
+      background-color: var(--cta-bg);
+      border-color: transparent;
+      color: var(--cta-ink);
+    }
+  }
+
+  .archive-tag-count {
+    font-size: 0.72rem;
+    opacity: 0.76;
+    font-variant-numeric: tabular-nums;
+  }
+
   .archive-body-band {
     padding-inline: var(--gutter-inline);
     padding-block: clamp(2rem, 4.2vw, 3.25rem) clamp(2.5rem, 4.8vw, 3.75rem);
@@ -1463,6 +1508,18 @@
   .archive-filter-empty {
     max-inline-size: var(--container-max);
     margin-inline: auto;
+  }
+
+  .archive-filter-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+
+    &[hidden] {
+      display: none !important;
+    }
   }
 
   .archive-timeline {
@@ -1548,6 +1605,18 @@
     background-color: var(--bg-subtle);
     border: 1px solid var(--border-subtle);
     color: var(--ink-muted);
+  }
+
+  .archive-tag-trigger {
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+
+    &:hover {
+      background-color: var(--bg-chip);
+      border-color: var(--border-ui);
+      color: var(--ink-accent);
+    }
   }
 
   .archive-entry p {
@@ -1915,6 +1984,17 @@
     background-color: var(--border-ui);
   }
 
+  .decrypted-post-stats {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+
+    &[hidden] {
+      display: none !important;
+    }
+  }
+
   .post-local-edit {
     margin-block-start: 1.25rem;
     padding: 0.85rem 1rem;
@@ -2219,6 +2299,15 @@
     background-color: var(--bg-sheet);
     border: 1px solid var(--border-subtle);
     color: var(--ink-muted);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+
+    &:hover {
+      background-color: var(--bg-chip);
+      border-color: var(--border-ui);
+      color: var(--ink-accent);
+    }
   }
 
   .ed-rail-btn {
@@ -2362,6 +2451,125 @@
   .post-body figure img {
     inline-size: 100%;
     margin-block: 0;
+  }
+
+  .post-zoom-trigger {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0.75rem;
+    background: transparent;
+    cursor: zoom-in;
+    max-inline-size: 100%;
+    margin-block: 1.5rem;
+
+    & > img {
+      margin-block: 0;
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    &:hover > img {
+      transform: scale(1.008);
+    }
+  }
+
+  .post-body figure .post-zoom-trigger,
+  .post-hero-figure .post-zoom-trigger {
+    inline-size: 100%;
+    margin-block: 0;
+  }
+
+  .post-hero-figure .post-zoom-trigger {
+    border-radius: 0;
+  }
+
+  .post-image-lightbox {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: transparent;
+    color: #f4f2ed;
+    max-inline-size: min(92dvw, 72rem);
+    max-block-size: 90dvh;
+    overflow: auto;
+
+    &:not([open]) {
+      display: none;
+    }
+
+    &:modal {
+      overscroll-behavior: contain;
+    }
+
+    &::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(17, 17, 16, 0.84);
+      backdrop-filter: blur(6px);
+    }
+  }
+
+  .post-lightbox-stage {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.5rem;
+  }
+
+  .post-lightbox-toolbar {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .post-lightbox-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 242, 237, 0.24);
+    background-color: rgba(24, 24, 22, 0.85);
+    color: #f4f2ed;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba(42, 41, 38, 0.95);
+    }
+  }
+
+  .post-lightbox-figure {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.65rem;
+  }
+
+  .post-lightbox-img {
+    display: block;
+    max-inline-size: min(88dvw, 70rem);
+    max-block-size: 78dvh;
+    inline-size: auto;
+    block-size: auto;
+    object-fit: contain;
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(244, 242, 237, 0.16);
+    background-color: #181816;
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+  }
+
+  .post-lightbox-caption {
+    font-size: 0.84375rem;
+    line-height: 1.5;
+    color: #dcd9d0;
+    text-align: center;
+    max-inline-size: 60ch;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   .post-body figcaption {
@@ -2582,6 +2790,15 @@
     border: 1px solid var(--border-subtle);
     font-size: 0.8125rem;
     color: var(--ink-muted);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+
+    &:hover {
+      background-color: var(--bg-chip);
+      border-color: var(--border-ui);
+      color: var(--ink-accent);
+    }
   }
 
   .post-nav {
@@ -2918,6 +3135,8 @@
     .ed-rail-btn,
     .button-link,
     .ed-tag-pill,
+    .archive-tag-chip,
+    .post-lightbox-close,
     .ed-site-menu,
     .style-pill-group {
       border: 1px solid CanvasText;
