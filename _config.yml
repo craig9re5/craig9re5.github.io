@@ -19,7 +19,7 @@ show_downloads: false
 permalink: pretty
 markdown: kramdown
 highlighter: rouge
-asset_version: "20261223"
+asset_version: "20261223-2"
 sass:
   style: compressed
   sourcemap: never

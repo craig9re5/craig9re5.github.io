@@ -2,7 +2,7 @@
 {% include site-closed.html %}
 {%- else -%}
 {% assign current_lang = page.lang | default: site.lang | default: 'en-US' %}
-{% assign asset_version = site.asset_version | default: '20261223' %}
+{% assign asset_version = site.time | date: '%s' %}
 <!DOCTYPE html>
 <html lang="{{ current_lang }}">
   <head>

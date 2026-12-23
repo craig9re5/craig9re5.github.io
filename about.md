@@ -29,9 +29,9 @@ hide_page_heading: true
       <dt>Languages</dt>
       <dd>
         <ul class="lang-list">
-          <li><span>Chinese</span><span class="lang-level">Native</span></li>
-          <li><span>English</span><span class="lang-level">Fluent</span></li>
-          <li><span>Japanese</span><span class="lang-level">N1</span></li>
+          <li><span>Chinese</span> <span class="lang-level">Native</span></li>
+          <li><span>English</span> <span class="lang-level">Fluent</span></li>
+          <li><span>Japanese</span> <span class="lang-level">N1</span></li>
         </ul>
       </dd>
     </dl>

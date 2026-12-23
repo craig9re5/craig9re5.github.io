@@ -2,7 +2,7 @@
 layout: default
 ---
 
-{% assign asset_version = site.asset_version | default: '20261223' %}
+{% assign asset_version = site.time | date: '%s' %}
 {% assign current_lang = page.lang | default: site.lang | default: 'zh-Hans' %}
 {% assign clean_content = content | strip_html %}
 {% assign word_count = clean_content | number_of_words %}
