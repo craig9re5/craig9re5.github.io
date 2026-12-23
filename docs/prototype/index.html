@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var stored = null;
+      try {
+        stored = localStorage.getItem('color-scheme');
+      } catch (e) {
+        stored = null;
+      }
+      var valid = stored === 'light' || stored === 'dark' ? stored : null;
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.content = valid || 'light dark';
+      var prefersDark = false;
+      try {
+        prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (e) {}
+      document.documentElement.dataset.theme = valid || (prefersDark ? 'dark' : 'light');
+    })();
+  </script>
+  <title>Craig Tateishi — Editorial Redesign Prototype</title>
+  <meta name="description" content="Interactive HTML/CSS/JS prototype adapting the Shinokawa editorial design system for Craig Tateishi (クレゴ).">
+  <link rel="icon" type="image/png" href="../../assets/avatar-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&amp;family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;display=swap">
+  <link rel="stylesheet" href="./prototype.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="#home" data-route="home" aria-current="page">Home</a></li>
+          <li><a href="#notes" data-route="notes">Notes</a></li>
+          <li><a href="#animation" data-route="animation">Animation</a></li>
+          <li><a href="#about" data-route="about">About Me</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" class="theme-toggle" id="theme-toggle">
+        <svg class="icon-to-dark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon-to-light" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.65"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+        </svg>
+        <span class="sr-only label-to-dark">Switch to dark theme</span>
+        <span class="sr-only label-to-light">Switch to light theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section class="view is-active" id="view-home" data-view="home" aria-label="Home">
+      <div class="container">
+        <div class="spread">
+          <div class="spread-text">
+            <img class="avatar" src="../../assets/avatar.webp" alt="Craig Tateishi (クレゴ) avatar" width="60" height="60" decoding="async">
+            <h1 class="hero-title">Craig Tateishi</h1>
+            <p class="id-role" lang="ja">クレゴ · ようこそ　クレゴの世界へ</p>
+
+            <div class="about-copy">
+              <p lang="zh-Hans">「我现在已经不做自己的梦了，有时候我觉得我是你。」这里是我的个人笔记与随笔站，记录日常观察、阅读摘记、动画与一些顺手做的小工具。</p>
+              <p>I keep essays, field notes, and encrypted personal logs here. I also maintain <a class="ext-inline" href="https://craig9re5.github.io/SwimLibrary/" target="_blank" rel="noopener noreferrer">SwimLibrary (拾页书馆)</a>, a quiet reading index companion to this notebook.</p>
+            </div>
+
+            <div class="contact-row" aria-label="Contact and profile links">
+              <div class="contact-icons">
+                <a class="icon-btn" href="mailto:craig9re5@gmail.com" aria-label="Email">
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.65"/>
+                    <path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <a class="icon-btn" href="https://github.com/craig9re5" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.03-.01-1.86-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.56 2.35 1.11 2.92.85.09-.67.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.09 0-1.13.39-2.06 1.03-2.79-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.06A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.5.36 1.9-1.33 2.74-1.06 2.74-1.06.56 1.42.21 2.47.11 2.73.64.73 1.03 1.66 1.03 2.79 0 3.96-2.33 4.82-4.56 5.08.36.32.68.95.68 1.92 0 1.39-.01 2.5-.01 2.84 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" fill="currentColor"/>
+                  </svg>
+                </a>
+                <a class="icon-btn" href="https://space.bilibili.com/1005535595" target="_blank" rel="noopener noreferrer" aria-label="Bilibili">
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                    <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.129-.689.4-.947.249-.249.56-.373.933-.373Z" fill="currentColor"/>
+                  </svg>
+                </a>
+                <a class="icon-btn" href="#about" data-route="about" aria-label="RSS feed info on About Me">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    <circle cx="6" cy="18" r="1.6" fill="currentColor"/>
+                  </svg>
+                </a>
+              </div>
+              <span class="contact-divider" aria-hidden="true"></span>
+              <a class="contact-about-link" href="#about" data-route="about">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.65"/>
+                  <path d="M5 19.5c1.4-3.4 4-5.2 7-5.2s5.6 1.8 7 5.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+                </svg>
+                <span>About Me</span>
+              </a>
+            </div>
+          </div>
+
+          <figure class="spread-figure">
+            <div class="frame">
+              <img src="./assets/hero-cover.svg" alt="Minimalist dusk window overlooking a quiet river skyline" width="1280" height="800" fetchpriority="high">
+            </div>
+            <figcaption class="credit num">Hero Artwork Slot · 16:10</figcaption>
+          </figure>
+        </div>
+
+        <!-- Chapter: NEWS -->
+        <section class="chap" aria-labelledby="chap-news-h">
+          <div class="chap-head">
+            <h2 id="chap-news-h">News</h2>
+          </div>
+          <div class="chap-body">
+            <ul class="news-list">
+              <li>
+                <time class="news-date num" datetime="2026-12">2026.12</time>
+                <p lang="zh-Hans">完成个人站点改版方案稿与交互原型：移除 Photos 与 Publications，将 CV 重构为 About Me。</p>
+              </li>
+              <li>
+                <time class="news-date num" datetime="2026-08">2026.08</time>
+                <p lang="zh-Hans">发布短评 <a class="inline-link" href="#notes" data-route="notes">所有人都低估了哈基米</a>，并完成 Web Crypto v2 加密文章迁移。</p>
+              </li>
+              <li>
+                <time class="news-date num" datetime="2026-06">2026.06</time>
+                <p lang="zh-Hans">上线 <a class="ext-inline" href="https://craig9re5.github.io/SwimLibrary/" target="_blank" rel="noopener noreferrer">SwimLibrary（拾页书馆）</a>，统一阅读与个人归档入口。</p>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Chapter: PROJECTS -->
+        <section class="chap" aria-labelledby="chap-projects-h">
+          <div class="chap-head">
+            <h2 id="chap-projects-h">Projects</h2>
+          </div>
+          <div class="chap-body">
+            <div class="proj-list">
+              <article class="proj-item">
+                <div class="proj-head">
+                  <h3 class="proj-name">SwimLibrary <span class="proj-cjk" lang="zh-Hans">拾页书馆</span></h3>
+                  <div class="proj-links">
+                    <a class="mono-link" href="https://craig9re5.github.io/SwimLibrary/" target="_blank" rel="noopener noreferrer">Website <span aria-hidden="true">&#8599;</span></a>
+                    <a class="mono-link" href="https://github.com/craig9re5" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
+                  </div>
+                </div>
+                <p class="proj-desc">A companion reading library and personal shelf index, linked from Craig’s notebook for long-term collecting and quiet browsing.</p>
+              </article>
+
+              <article class="proj-item">
+                <div class="proj-head">
+                  <h3 class="proj-name">Craig’s Notebook (MyWeb)</h3>
+                  <div class="proj-links">
+                    <a class="mono-link" href="https://github.com/craig9re5/craig9re5.github.io" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
+                  </div>
+                </div>
+                <p class="proj-desc">A lightweight Jekyll-powered personal journal built for bilingual CJK/English essays, quiet reading typography, and zero-backend publishing.</p>
+
+                <div class="proj-sub">
+                  <div class="proj-head">
+                    <h4 class="proj-sub-name">Local Post Composer</h4>
+                    <span class="mono-badge">local tool</span>
+                  </div>
+                  <p class="proj-desc">Browser-based Markdown editor running locally on <code>127.0.0.1:4173</code> with live preview, image asset placement, and Web Crypto v2 client-side encryption.</p>
+                </div>
+
+                <div class="proj-sub">
+                  <div class="proj-head">
+                    <h4 class="proj-sub-name">Web Crypto v2 Reader</h4>
+                    <span class="mono-badge">AES-GCM</span>
+                  </div>
+                  <p class="proj-desc">Client-side decryption gate for private entries with dynamic Markdown rendering, table-of-contents hydration, and deferred Giscus comments.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chapter: RECENT NOTES -->
+        <section class="chap" aria-labelledby="chap-notes-h">
+          <div class="chap-head">
+            <h2 id="chap-notes-h">Recent Notes</h2>
+            <a class="chap-more" href="#notes" data-route="notes">All notes <span aria-hidden="true">&#8594;</span></a>
+          </div>
+          <div class="chap-body">
+            <ul class="recent-notes-list">
+              <li>
+                <a class="recent-note-row" href="#note/shanghai" data-route="note-shanghai">
+                  <time class="rn-date num" datetime="2026-08-17">2026.08.17</time>
+                  <span class="rn-title" lang="zh-Hans">所有人都低估了哈基米</span>
+                  <span class="rn-meta">Notes</span>
+                </a>
+              </li>
+              <li>
+                <a class="recent-note-row" href="#note/bitter-lesson" data-route="note-bitter">
+                  <time class="rn-date num" datetime="2026-06-14">2026.06.14</time>
+                  <span class="rn-title" lang="en">The Bitter Lesson</span>
+                  <span class="rn-meta">AI · Encrypted</span>
+                </a>
+              </li>
+              <li>
+                <a class="recent-note-row" href="#notes" data-route="notes" data-preset-tag="daily">
+                  <time class="rn-date num" datetime="2026-05-25">2026.05.25</time>
+                  <span class="rn-title" lang="zh-Hans">长长鳕鱼堡报吃</span>
+                  <span class="rn-meta">Daily</span>
+                </a>
+              </li>
+              <li>
+                <a class="recent-note-row" href="#notes" data-route="notes" data-preset-tag="daily">
+                  <time class="rn-date num" datetime="2026-03-19">2026.03.19</time>
+                  <span class="rn-title" lang="zh-Hans">寿司郎你做得好啊</span>
+                  <span class="rn-meta">Daily</span>
+                </a>
+              </li>
+              <li>
+                <a class="recent-note-row" href="#note/shanghai" data-route="note-shanghai">
+                  <time class="rn-date num" datetime="2026-03-09">2026.03.09</time>
+                  <span class="rn-title" lang="zh-Hans">为什么上海只有百年历史，却很有文化底蕴的感觉？</span>
+                  <span class="rn-meta">Commentary · Encrypted</span>
+                </a>
+              </li>
+            </ul>
+            <p class="chap-hint">提示：点击列表可跳转至 <a class="inline-link" href="#note/shanghai">公开长文排版演示</a> 或 <a class="inline-link" href="#note/bitter-lesson">加密解锁演示</a>。</p>
+          </div>
+        </section>
+
+        <!-- Chapter: ANIMATION -->
+        <section class="chap" aria-labelledby="chap-anim-h">
+          <div class="chap-head">
+            <h2 id="chap-anim-h">Animation</h2>
+            <p class="chap-note num" lang="zh-Hans">2026.12 · 本月追番</p>
+            <a class="chap-more" href="#animation" data-route="animation">All animation <span aria-hidden="true">&#8594;</span></a>
+          </div>
+          <div class="chap-body">
+            <div class="poster-grid" id="home-animation-grid"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: NOTES INDEX ==================== -->
+    <section class="view" id="view-notes" data-view="notes" aria-label="Notes" hidden>
+      <div class="banner">
+        <img src="./assets/notes-banner.svg" alt="" width="1600" height="520" decoding="async">
+        <div class="banner-fade" aria-hidden="true"></div>
+      </div>
+
+      <div class="container shell">
+        <aside class="side" aria-label="Notes sidebar">
+          <div class="w-card prof">
+            <div class="prof-avatar-box">
+              <img class="prof-avatar" src="../../assets/avatar.webp" alt="クレゴ avatar" width="144" height="144" decoding="async">
+            </div>
+            <div class="prof-copy">
+              <p class="prof-name" lang="ja">クレゴ</p>
+              <p class="prof-bio" lang="zh-Hans">随笔、日常碎片与个人加密笔记。</p>
+              <div class="prof-icons">
+                <a class="icon-btn" href="mailto:craig9re5@gmail.com" aria-label="Email">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.65"/>
+                    <path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <a class="icon-btn" href="https://github.com/craig9re5" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.03-.01-1.86-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.56 2.35 1.11 2.92.85.09-.67.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.09 0-1.13.39-2.06 1.03-2.79-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.06A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.5.36 1.9-1.33 2.74-1.06 2.74-1.06.56 1.42.21 2.47.11 2.73.64.73 1.03 1.66 1.03 2.79 0 3.96-2.33 4.82-4.56 5.08.36.32.68.95.68 1.92 0 1.39-.01 2.5-.01 2.84 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" fill="currentColor"/>
+                  </svg>
+                </a>
+                <a class="icon-btn" href="https://space.bilibili.com/1005535595" target="_blank" rel="noopener noreferrer" aria-label="Bilibili">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.129-.689.4-.947.249-.249.56-.373.933-.373Z" fill="currentColor"/>
+                  </svg>
+                </a>
+                <a class="icon-btn" href="#about" data-route="about" aria-label="About Me">
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                    <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    <circle cx="6" cy="18" r="1.6" fill="currentColor"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <search class="w-card box">
+            <label class="w-title" for="notes-search">Search</label>
+            <div class="search-field">
+              <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input id="notes-search" type="search" placeholder="Search title, #tag, or year..." autocomplete="off" spellcheck="false">
+            </div>
+          </search>
+
+          <div class="w-card box">
+            <h2 class="w-title">Categories</h2>
+            <ul class="cat-list" id="notes-categories"></ul>
+          </div>
+
+          <div class="w-card box">
+            <h2 class="w-title">Tags</h2>
+            <div class="tag-cloud" id="notes-tags"></div>
+          </div>
+        </aside>
+
+        <div class="notes-main">
+          <div class="w-card head" id="notes-filter-head" hidden aria-live="polite">
+            <button type="button" class="back-link-btn" id="notes-clear-filter">&#8592; All notes</button>
+            <p class="filter-kicker" id="notes-filter-kicker">CATEGORY</p>
+            <h1 class="filter-title" id="notes-filter-title">All Notes</h1>
+            <p class="filter-count num" id="notes-filter-count">7 entries</p>
+          </div>
+
+          <div class="cards" id="notes-cards"></div>
+
+          <div class="w-card empty-card" id="notes-empty" hidden role="status" aria-live="polite">
+            <p>没有找到匹配的文章。</p>
+            <button type="button" class="subtle-btn" id="notes-reset-btn">显示全部文章</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3A: NOTE DETAIL (PUBLIC DEMO) ==================== -->
+    <section class="view" id="view-note-shanghai" data-view="note-shanghai" aria-label="Note detail preview" hidden>
+      <div class="banner">
+        <img src="./assets/notes-banner.svg" alt="" width="1600" height="520" decoding="async">
+        <div class="banner-fade" aria-hidden="true"></div>
+      </div>
+
+      <div class="container shell">
+        <aside class="side" aria-label="Article sidebar">
+          <div class="w-card prof">
+            <div class="prof-avatar-box">
+              <img class="prof-avatar" src="../../assets/avatar.webp" alt="クレゴ avatar" width="144" height="144" decoding="async">
+            </div>
+            <div class="prof-copy">
+              <p class="prof-name" lang="ja">クレゴ</p>
+              <p class="prof-bio" lang="zh-Hans">随笔、日常碎片与个人加密笔记。</p>
+            </div>
+          </div>
+
+          <div class="w-card toc" aria-labelledby="toc-shanghai-title">
+            <h2 class="w-title" id="toc-shanghai-title">On this page</h2>
+            <ol class="toc-list" id="toc-shanghai"></ol>
+          </div>
+        </aside>
+
+        <div class="notes-main">
+          <article class="w-card post" lang="zh-Hans">
+            <div class="post-head">
+              <div class="w-meta post-top-meta">
+                <a class="meta-back" href="#notes" data-route="notes">&#8592; All notes</a>
+                <span aria-hidden="true">·</span>
+                <time class="num" datetime="2026-03-09">Mar 9, 2026</time>
+                <span aria-hidden="true">·</span>
+                <span>Commentary</span>
+              </div>
+              <p class="demo-ribbon" role="note">排版演示示例（公开长文样式预览）：原站该篇目目前为加密状态，此视图仅用于检验长文、目录、引用、代码、表格与灯箱的视觉效果。</p>
+              <h1 class="post-title">为什么上海只有百年历史，却很有文化底蕴的感觉？</h1>
+              <p class="post-stat num">1,820 字 · 5 min read · #commentary</p>
+            </div>
+            <hr class="post-rule">
+
+            <div class="prose" id="prose-shanghai">
+              <p>当人们谈起一座城市的「文化底蕴」时，直觉往往先指向年表长度。但走在外滩与梧桐街区之间，另一种更细密的层次会浮现出来：街道尺度的连续性、近代出版与影视留下的共同记忆，以及日常空间里被不断重写的细节。</p>
+
+              <h2 id="sec-density">一、被压缩的时间密度</h2>
+              <p>在现代城市史里，<strong>百年的叙事密度</strong>有时比漫长的朝代更替更容易被感知。从开埠、租界建筑群到二十世纪初的报刊杂志、咖啡馆与电影院，无数文本和影像把这片街区固定成了清晰的视觉符码。</p>
+
+              <figure class="prose-figure">
+                <button type="button" class="lightbox-trigger" data-lightbox-src="../../assets/posts/post-history/shanghai_the_bund.webp" data-lightbox-caption="外滩沿岸建筑群与黄浦江光影（仓库现有配图 assets/posts/post-history/shanghai_the_bund.webp）">
+                  <img src="../../assets/posts/post-history/shanghai_the_bund.webp" alt="Historic waterfront architecture along the Bund in Shanghai" width="1024" height="1024" decoding="async">
+                </button>
+                <figcaption>图 1 · 点击图片可打开原生 <code>&lt;dialog&gt;</code> 灯箱预览（支持 Esc 或点击背景关闭）。</figcaption>
+              </figure>
+
+              <h3 id="sec-print">1. 出版与日常记忆</h3>
+              <p>当一座城市的书店、副刊、译著和街头招牌不断被写成句子并反复转载时，普通人即使从未亲历那个年代，也能在阅读中建立起对街道的熟悉感。</p>
+
+              <blockquote>
+                <p>所谓「底蕴」，有时并不是砖石有多古老，而是多少代人曾经在同一个转角留下过可以被重新读到的文字与画面。</p>
+              </blockquote>
+
+              <h2 id="sec-typography">二、双语排版与结构样式检验</h2>
+              <p>在改版后的 Jekyll 模板里，正文内联代码使用 <code>--surface-2</code> 柔和纸色底片（例如 <code>_config.yml</code> 或 <code>post-crypto.js</code>），而代码块会保留轻量的语言标记与舒缓的行距：</p>
+
+              <pre data-language="yaml"><code># Jekyll 迁移后的文章 Front Matter 示例
+layout: post
+title: "示例文章标题"
+date: 2026-03-09 18:10:00 +0800
+lang: zh-Hans
+excerpt: ""  # 遵守项目规则：未手动撰写时必须留空
+tags:
+  - "commentary"
+cover: "/assets/posts/post-history/shanghai_the_bund.webp"</code></pre>
+
+              <h3 id="sec-table">表格与等宽数字</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>要素</th>
+                    <th>浅色数值</th>
+                    <th>深色数值</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>页面纸面 <code>--bg</code></td>
+                    <td class="num">#faf9f6</td>
+                    <td class="num">#0f1012</td>
+                    <td>暖灰白 / 深炭黑</td>
+                  </tr>
+                  <tr>
+                    <td>内容宽度 <code>--w</code></td>
+                    <td class="num">1120px</td>
+                    <td class="num">1120px</td>
+                    <td>双侧自适应留白</td>
+                  </tr>
+                  <tr>
+                    <td>正文字号 <code>body</code></td>
+                    <td class="num">1.0625rem</td>
+                    <td class="num">1.0625rem</td>
+                    <td>行高 1.72–1.80</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <hr>
+
+              <h2 id="sec-notes">三、迁移说明</h2>
+              <p>上述章节与右侧目录（<code>On this page</code>）通过 <code>IntersectionObserver</code> 联动高亮。回到 <a class="inline-link" href="#note/bitter-lesson" data-route="note-bitter">The Bitter Lesson</a> 可以体验加密文章门禁与客户端解锁后的平滑过渡。</p>
+            </div>
+
+            <div class="comments-stub" aria-label="Comments area preview">
+              <div class="comments-stub-head">
+                <h2 class="w-title">Comments</h2>
+                <span class="mono-badge">Giscus</span>
+              </div>
+              <p>正式站点将复用现有 <code>_includes/comments-giscus.html</code>，并与顶部主题切换按钮保持 <code>postMessage</code> 深浅色同步。</p>
+            </div>
+          </article>
+
+          <nav class="pager" aria-label="Adjacent notes">
+            <a class="w-card pager-link" href="#note/bitter-lesson" data-route="note-bitter">
+              <span class="pager-label">&#8592; Next · Encrypted Demo</span>
+              <span class="pager-title" lang="en">The Bitter Lesson</span>
+            </a>
+            <a class="w-card pager-link pager-next" href="#notes" data-route="notes">
+              <span class="pager-label">Browse Archive &#8594;</span>
+              <span class="pager-title" lang="zh-Hans">返回全部笔记列表</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3B: NOTE DETAIL (ENCRYPTED DEMO) ==================== -->
+    <section class="view" id="view-note-bitter" data-view="note-bitter" aria-label="Encrypted note preview" hidden>
+      <div class="banner">
+        <img src="./assets/notes-banner.svg" alt="" width="1600" height="520" decoding="async">
+        <div class="banner-fade" aria-hidden="true"></div>
+      </div>
+
+      <div class="container shell">
+        <aside class="side" aria-label="Article sidebar">
+          <div class="w-card prof">
+            <div class="prof-avatar-box">
+              <img class="prof-avatar" src="../../assets/avatar.webp" alt="クレゴ avatar" width="144" height="144" decoding="async">
+            </div>
+            <div class="prof-copy">
+              <p class="prof-name" lang="ja">クレゴ</p>
+              <p class="prof-bio" lang="zh-Hans">随笔、日常碎片与个人加密笔记。</p>
+            </div>
+          </div>
+
+          <div class="w-card toc" id="toc-bitter-card" hidden aria-labelledby="toc-bitter-title">
+            <h2 class="w-title" id="toc-bitter-title">On this page</h2>
+            <ol class="toc-list" id="toc-bitter"></ol>
+          </div>
+        </aside>
+
+        <div class="notes-main">
+          <article class="w-card post" lang="en">
+            <div class="post-head">
+              <div class="w-meta post-top-meta">
+                <a class="meta-back" href="#notes" data-route="notes">&#8592; All notes</a>
+                <span aria-hidden="true">·</span>
+                <time class="num" datetime="2026-06-14">Jun 14, 2026</time>
+                <span aria-hidden="true">·</span>
+                <span>AI</span>
+                <span aria-hidden="true">·</span>
+                <span class="lock-inline">
+                  <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <span id="bitter-status-text">Encrypted</span>
+                </span>
+              </div>
+              <h1 class="post-title">The Bitter Lesson</h1>
+              <p class="post-stat num" id="bitter-stat">Web Crypto v2 · #AI #essay</p>
+            </div>
+            <hr class="post-rule">
+
+            <div class="crypto-gate" id="crypto-gate">
+              <div class="crypto-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22">
+                  <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h2 class="crypto-title" lang="zh-Hans">该文章已加密保护</h2>
+              <p class="crypto-desc" lang="zh-Hans">正式站复用 <code>post-crypto.js</code>（AES-GCM Web Crypto v2）在浏览器端解密；原型中使用模拟数据演示门禁样式与解锁动效。</p>
+
+              <form class="crypto-form" id="crypto-form" novalidate>
+                <label class="sr-only" for="demo-password">Demo password</label>
+                <input id="demo-password" type="password" placeholder="输入 demo 体验解锁…" autocomplete="off" spellcheck="false">
+                <button type="submit" class="primary-subtle-btn">Unlock</button>
+              </form>
+              <p class="crypto-error" id="crypto-error" role="alert" aria-live="assertive" hidden>请输入 demo 或点击下方按钮一键预览。</p>
+              <button type="button" class="text-action-btn" id="crypto-demo-btn">一键预览解锁效果 &#8594;</button>
+            </div>
+
+            <div class="prose unlocked-prose" id="prose-bitter" hidden>
+              <p class="demo-ribbon" lang="zh-Hans" role="note">已进入原型解锁预览态 — <button type="button" class="inline-btn-reset" id="crypto-relock-btn">重新锁定</button> 以再次查看加密门禁。</p>
+
+              <p>General-purpose methods that leverage computation continue to outperform handcrafted domain knowledge over long time horizons. This prototype preview illustrates how English essays render inside the quiet <code>Newsreader</code> + <code>Figtree</code> reading card once decrypted client-side.</p>
+
+              <h2 id="bl-scaling">Scale versus handcrafted priors</h2>
+              <p>Short-term progress often rewards embedding human intuition directly into algorithms. Yet whenever compute expands by orders of magnitude, methods built on search and learning cleanly surpass brittle heuristics.</p>
+
+              <blockquote>
+                <p>The only thing that matters in the long run is the leveraging of computation.</p>
+              </blockquote>
+
+              <h2 id="bl-reader">Client-side decryption lifecycle</h2>
+              <p>In production Jekyll, decrypting the ciphertext automatically triggers <code>enhanceCodeBlocks()</code>, <code>enhancePostTables()</code>, <code>enhancePostImages()</code>, <code>refreshEditorialToc()</code>, and deferred loading of Giscus comments.</p>
+
+              <div class="comments-stub">
+                <div class="comments-stub-head">
+                  <h2 class="w-title">Comments</h2>
+                  <span class="mono-badge">Revealed after unlock</span>
+                </div>
+                <p>Giscus comments mount only after successful decryption so private discussions stay gated.</p>
+              </div>
+            </div>
+          </article>
+
+          <nav class="pager" aria-label="Adjacent notes">
+            <a class="w-card pager-link" href="#note/shanghai" data-route="note-shanghai">
+              <span class="pager-label">&#8592; Previous · Public Demo</span>
+              <span class="pager-title" lang="zh-Hans">为什么上海只有百年历史，却很有文化底蕴的感觉？</span>
+            </a>
+            <a class="w-card pager-link pager-next" href="#notes" data-route="notes">
+              <span class="pager-label">Browse Archive &#8594;</span>
+              <span class="pager-title" lang="zh-Hans">返回全部笔记列表</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ANIMATION ==================== -->
+    <section class="view" id="view-animation" data-view="animation" aria-label="Animation" hidden>
+      <div class="container subpage-container">
+        <header class="page-head">
+          <h1 class="page-title">Animation</h1>
+          <p class="page-subtitle" lang="zh-Hans">按月份整理的追番与观看记录 · 正式落地后由 <code>_data/animation.yml</code> 驱动</p>
+        </header>
+
+        <div id="animation-months"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: ABOUT ME ==================== -->
+    <section class="view" id="view-about" data-view="about" aria-label="About Me" hidden>
+      <div class="container subpage-container">
+        <header class="page-head about-head">
+          <div>
+            <h1 class="page-title">About Me</h1>
+            <p class="page-subtitle" lang="ja">Craig Tateishi (クレゴ) · ようこそ　クレゴの世界へ · <a class="inline-link" href="mailto:craig9re5@gmail.com">craig9re5@gmail.com</a></p>
+          </div>
+          <div class="head-actions">
+            <a class="mono-link" href="https://github.com/craig9re5" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
+            <a class="mono-link" href="https://craig9re5.github.io/SwimLibrary/" target="_blank" rel="noopener noreferrer">SwimLibrary <span aria-hidden="true">&#8599;</span></a>
+          </div>
+        </header>
+
+        <section class="chap" aria-labelledby="about-profile-h">
+          <div class="chap-head">
+            <h2 id="about-profile-h">Profile</h2>
+          </div>
+          <div class="chap-body">
+            <div class="about-profile-lead">
+              <img class="avatar" src="../../assets/avatar.webp" alt="Craig Tateishi avatar" width="60" height="60" decoding="async">
+              <blockquote class="about-epigraph" lang="zh-Hans">我现在已经不做自己的梦了，有时候我觉得我是你。</blockquote>
+            </div>
+            <dl class="rows">
+              <dt>Name</dt>
+              <dd>Craig Tateishi / <span lang="ja">クレゴ</span></dd>
+              <dt>Languages</dt>
+              <dd>中文 / English / 日本語</dd>
+              <dt>Location <span class="edit-tag">[Editable]</span></dt>
+              <dd>待补充城市或当前状态（如在读 / 工作 / 关注方向），或按需隐藏此行。</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="chap" aria-labelledby="about-timeline-h">
+          <div class="chap-head">
+            <h2 id="about-timeline-h">Timeline</h2>
+            <p class="chap-note">Structure from CV</p>
+          </div>
+          <div class="chap-body">
+            <ul class="timeline-list">
+              <li class="timeline-item">
+                <div class="org-badge" aria-hidden="true"><span>CW</span></div>
+                <div class="tl-main">
+                  <h3 class="tl-org">MyWeb Notebook <span class="edit-tag">[Editable]</span></h3>
+                  <p class="tl-role">Personal Blog &amp; Static Archive</p>
+                  <p class="tl-detail" lang="zh-Hans">基于 Jekyll 搭建的个人双语随笔站，配套本地发帖工具与浏览器端 Web Crypto v2 加密阅读。</p>
+                </div>
+                <div class="tl-aside num">
+                  <span>2026 — Present</span>
+                  <span>GitHub Pages</span>
+                </div>
+              </li>
+
+              <li class="timeline-item">
+                <div class="org-badge" aria-hidden="true"><span>SL</span></div>
+                <div class="tl-main">
+                  <h3 class="tl-org">SwimLibrary <span class="proj-cjk" lang="zh-Hans">拾页书馆</span></h3>
+                  <p class="tl-role">Companion Reading Space</p>
+                  <p class="tl-detail" lang="zh-Hans">独立部署的个人阅读与藏书整理页面，作为博客外的延展空间。</p>
+                </div>
+                <div class="tl-aside num">
+                  <span>2026 — Present</span>
+                  <span>Web</span>
+                </div>
+              </li>
+
+              <li class="timeline-item">
+                <div class="org-badge" aria-hidden="true"><span>ED</span></div>
+                <div class="tl-main">
+                  <h3 class="tl-org">Education / Career Entry <span class="edit-tag">[Editable]</span></h3>
+                  <p class="tl-role">Role or Degree Placeholder</p>
+                  <p class="tl-detail" lang="zh-Hans">此处沿用参考站 CV 页的徽章 + 机构 + 日期排版；正式上线时可替换为真实经历，或整节移除。</p>
+                </div>
+                <div class="tl-aside num">
+                  <span>YYYY — YYYY</span>
+                  <span>City, Country</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="chap" aria-labelledby="about-interests-h">
+          <div class="chap-head">
+            <h2 id="about-interests-h">Interests</h2>
+          </div>
+          <div class="chap-body">
+            <dl class="rows">
+              <dt>Reading &amp; Notes</dt>
+              <dd lang="zh-Hans">城市史、社会观察、随笔与长篇阅读摘记。</dd>
+              <dt>Animation</dt>
+              <dd lang="zh-Hans">季度追番与完结片单归档，偶尔写观后短评。</dd>
+              <dt>Tools &amp; Systems</dt>
+              <dd lang="zh-Hans">轻量静态站设计、排版细节、AI 工具与本地工作流。</dd>
+              <dt>Everyday &amp; Food</dt>
+              <dd lang="zh-Hans">寿司郎、汉堡评测与值得记住的日常瞬间。</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="chap" aria-labelledby="about-links-h">
+          <div class="chap-head">
+            <h2 id="about-links-h">Links</h2>
+          </div>
+          <div class="chap-body">
+            <dl class="rows">
+              <dt>SwimLibrary</dt>
+              <dd><a class="inline-link" href="https://craig9re5.github.io/SwimLibrary/" target="_blank" rel="noopener noreferrer">craig9re5.github.io/SwimLibrary/ &#8599;</a></dd>
+              <dt>GitHub</dt>
+              <dd><a class="inline-link" href="https://github.com/craig9re5" target="_blank" rel="noopener noreferrer">@craig9re5 &#8599;</a></dd>
+              <dt>Bilibili</dt>
+              <dd><a class="inline-link" href="https://space.bilibili.com/1005535595" target="_blank" rel="noopener noreferrer">space.bilibili.com/1005535595 &#8599;</a></dd>
+              <dt>Email</dt>
+              <dd><a class="inline-link" href="mailto:craig9re5@gmail.com">craig9re5@gmail.com</a></dd>
+              <dt>RSS</dt>
+              <dd><code>/feed.xml</code>（正式 Jekyll 站自动生成）</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="chap" aria-labelledby="about-colophon-h">
+          <div class="chap-head">
+            <h2 id="about-colophon-h">Colophon</h2>
+          </div>
+          <div class="chap-body">
+            <dl class="rows">
+              <dt>Stack</dt>
+              <dd>Jekyll · Newsreader &amp; Figtree · Web Crypto v2 · Giscus</dd>
+              <dt>Appearance</dt>
+              <dd>
+                <div class="appearance-control" role="radiogroup" aria-label="Color scheme preference">
+                  <button type="button" class="appearance-btn" role="radio" data-scheme-choice="system" aria-checked="true">
+                    <span id="system-scheme-label">System</span>
+                  </button>
+                  <button type="button" class="appearance-btn" role="radio" data-scheme-choice="light" aria-checked="false">Light</button>
+                  <button type="button" class="appearance-btn" role="radio" data-scheme-choice="dark" aria-checked="false">Dark</button>
+                </div>
+                <p class="appearance-note" id="appearance-status" aria-live="polite">当前遵循系统配色偏好；切换后将与右上角主题按钮实时同步。</p>
+              </dd>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="num">© 2026 Craig Tateishi · Prototype v1 · Last updated 2026.12.23</p>
+      <div class="footer-links">
+        <a href="#about" data-route="about">RSS</a>
+        <a href="https://github.com/craig9re5" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://space.bilibili.com/1005535595" target="_blank" rel="noopener noreferrer">Bilibili</a>
+        <a href="#top" id="back-to-top-link">Back to top &#8593;</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="proto-lightbox" class="lightbox-dialog" closedby="any" aria-label="Expanded article image">
+    <form method="dialog" class="lightbox-bar">
+      <button type="submit" class="lightbox-close" aria-label="Close image preview">Close &#215;</button>
+    </form>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>
+
+  <script src="./prototype.js" defer></script>
+</body>
+</html>
