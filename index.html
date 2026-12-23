@@ -9,12 +9,6 @@ lang: en-US
     <div class="spread-text">
       <img class="avatar" src="{{ '/assets/avatar.webp' | relative_url }}" alt="{{ site.title }} ({{ site.author_handle }}) avatar" width="60" height="60" decoding="async">
       <h1 class="hero-title">{{ site.title }}</h1>
-      <p class="id-role" lang="{{ site.description_lang | default: 'ja' }}">{{ site.author_handle }} · {{ site.description }}</p>
-
-      <div class="about-copy">
-        <p lang="zh-Hans">「我现在已经不做自己的梦了，有时候我觉得我是你。」这里是我的个人笔记与随笔站，记录日常观察、阅读摘记、动画与一些顺手做的小工具。</p>
-        <p>I keep essays, field notes, and encrypted personal logs here. I also maintain <a class="ext-inline" href="{{ site.library_url | default: 'https://craig9re5.github.io/SwimLibrary/' }}" target="_blank" rel="noopener noreferrer">SwimLibrary (拾页书馆)</a>, a quiet reading index companion to this notebook.</p>
-      </div>
 
       <div class="contact-row" aria-label="Contact and profile links">
         <div class="contact-icons">
@@ -80,6 +74,7 @@ lang: en-US
   </section>
   {% endif %}
 
+  {% comment %}
   {% if site.data.projects and site.data.projects.size > 0 %}
   <section class="chap" aria-labelledby="chap-projects-h">
     <div class="chap-head">
@@ -118,6 +113,7 @@ lang: en-US
     </div>
   </section>
   {% endif %}
+  {% endcomment %}
 
   <section class="chap" aria-labelledby="chap-notes-h">
     <div class="chap-head">
