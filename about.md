@@ -9,7 +9,6 @@ hide_page_heading: true
 <header class="page-head about-head">
   <div>
     <h1 class="page-title">About Me</h1>
-    <p class="page-subtitle" lang="ja">{{ site.title }} ({{ site.author_handle }}) · {{ site.description }} · <a class="inline-link" href="mailto:{{ site.email | default: 'craig9re5@gmail.com' }}">{{ site.email | default: 'craig9re5@gmail.com' }}</a></p>
   </div>
   <div class="head-actions">
     <a class="mono-link" href="{{ site.github_url | default: 'https://github.com/craig9re5' }}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
@@ -30,13 +29,12 @@ hide_page_heading: true
       <dt>Name</dt>
       <dd>{{ site.title }} / <span lang="ja">{{ site.author_handle }}</span></dd>
       <dt>Languages</dt>
-      <dd>中文 / English / 日本語</dd>
-      <dt>Focus</dt>
-      <dd>随笔记录、日常观察、动画与轻量化个人工具。</dd>
+      <dd>Chinese(Native)/English(Fluent)/Japanese(N1)</dd>
     </dl>
   </div>
 </section>
 
+{% comment %}
 <section class="chap" aria-labelledby="about-timeline-h">
   <div class="chap-head">
     <h2 id="about-timeline-h">Timeline</h2>
@@ -90,6 +88,7 @@ hide_page_heading: true
     </dl>
   </div>
 </section>
+{% endcomment %}
 
 <section class="chap" aria-labelledby="about-links-h">
   <div class="chap-head">
@@ -107,29 +106,6 @@ hide_page_heading: true
       <dd><a class="inline-link" href="mailto:{{ site.email | default: 'craig9re5@gmail.com' }}">{{ site.email | default: 'craig9re5@gmail.com' }}</a></dd>
       <dt>RSS</dt>
       <dd><a class="inline-link" href="{{ '/feed.xml' | relative_url }}">/feed.xml</a></dd>
-    </dl>
-  </div>
-</section>
-
-<section class="chap" aria-labelledby="about-colophon-h">
-  <div class="chap-head">
-    <h2 id="about-colophon-h">Colophon</h2>
-  </div>
-  <div class="chap-body">
-    <dl class="rows">
-      <dt>Stack</dt>
-      <dd>Jekyll · Newsreader &amp; Figtree (self-hosted WOFF2) · Web Crypto v2 · Giscus</dd>
-      <dt>Appearance</dt>
-      <dd>
-        <div class="appearance-control" role="radiogroup" aria-label="Color scheme preference">
-          <button type="button" class="appearance-btn" role="radio" data-scheme-choice="system" aria-checked="true">
-            <span id="system-scheme-label">System</span>
-          </button>
-          <button type="button" class="appearance-btn" role="radio" data-scheme-choice="light" aria-checked="false">Light</button>
-          <button type="button" class="appearance-btn" role="radio" data-scheme-choice="dark" aria-checked="false">Dark</button>
-        </div>
-        <p class="appearance-note" id="appearance-status" aria-live="polite">当前遵循系统配色偏好；切换后将与右上角主题按钮实时同步。</p>
-      </dd>
     </dl>
   </div>
 </section>
