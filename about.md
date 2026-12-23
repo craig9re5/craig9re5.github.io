@@ -38,6 +38,55 @@ hide_page_heading: true
   </div>
 </section>
 
+<section class="chap" aria-labelledby="about-education-h">
+  <div class="chap-head">
+    <h2 id="about-education-h">Education</h2>
+  </div>
+  <div class="chap-body">
+    <ul class="edu-list">
+      <li class="edu-item">
+        <div class="edu-logo-wrap">
+          <img class="edu-logo" src="{{ '/assets/img/edu/ruc.svg' | relative_url }}" alt="Renmin University of China emblem" width="56" height="56" loading="lazy" decoding="async">
+        </div>
+        <div class="edu-main">
+          <h3 class="edu-org"><a class="edu-org-link" href="https://www.ruc.edu.cn/" target="_blank" rel="noopener noreferrer">Renmin University of China</a></h3>
+          <p class="edu-degree">Master · <a class="edu-sub-link" href="https://info.ruc.edu.cn/" target="_blank" rel="noopener noreferrer">School of Information</a></p>
+          <p class="edu-loc">Beijing, China</p>
+        </div>
+        <div class="edu-when num">
+          <span>Sep 2027 - Jun 2030</span>
+          <span>Expected</span>
+        </div>
+      </li>
+
+      <li class="edu-item">
+        <div class="edu-logo-wrap">
+          <img class="edu-logo" src="{{ '/assets/img/edu/nju.svg' | relative_url }}" alt="Nanjing University emblem" width="56" height="56" loading="lazy" decoding="async">
+        </div>
+        <div class="edu-main">
+          <h3 class="edu-org"><a class="edu-org-link" href="https://www.nju.edu.cn/" target="_blank" rel="noopener noreferrer">Nanjing University</a></h3>
+          <p class="edu-degree">B.Eng. · <a class="edu-sub-link" href="https://ise.nju.edu.cn/" target="_blank" rel="noopener noreferrer">School of Intelligent Software and Engineering</a></p>
+          <p class="edu-loc">Suzhou, China</p>
+        </div>
+        <div class="edu-when num">
+          <span>Sep 2023 - Jun 2027</span>
+        </div>
+      </li>
+
+      <li class="edu-item">
+        <div class="edu-logo-wrap">
+          <img class="edu-logo" src="{{ '/assets/img/edu/shishi.png' | relative_url }}" alt="Chengdu Shishi High School emblem" width="56" height="56" loading="lazy" decoding="async">
+        </div>
+        <div class="edu-main">
+          <h3 class="edu-org"><a class="edu-org-link" href="https://www.cdshishi.net/" target="_blank" rel="noopener noreferrer">Chengdu Shishi High School</a></h3>
+          <p class="edu-degree">High School</p>
+          <p class="edu-loc">Chengdu, China</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
 {% comment %}
 <section class="chap" aria-labelledby="about-timeline-h">
   <div class="chap-head">

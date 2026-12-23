@@ -1875,6 +1875,113 @@ a.poster-card:hover .poster-title {
   letter-spacing: 0.02em;
 }
 
+/* Education Section (aligned with shinokawa.top/cv/) */
+.edu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 34px;
+}
+
+.edu-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 4px 22px;
+  align-items: start;
+}
+
+.edu-logo-wrap {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.edu-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .edu-logo-wrap {
+    background: #e9e7e2;
+    padding: 5px;
+  }
+}
+
+:root[data-theme="dark"] .edu-logo-wrap {
+  background: #e9e7e2;
+  padding: 5px;
+}
+
+.edu-main {
+  min-width: 0;
+}
+
+.edu-org {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+.edu-org-link {
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.edu-org-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.edu-degree {
+  margin: 5px 0 0;
+  font-size: 0.96875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.edu-sub-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-2);
+  transition: color 0.16s ease, text-decoration-color 0.16s ease;
+}
+
+.edu-sub-link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.edu-loc {
+  margin: 5px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.edu-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .timeline-list {
   list-style: none;
   margin: 0;
@@ -2220,6 +2327,25 @@ a.poster-card:hover .poster-title {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 4px 14px;
+    margin-top: 2px;
+  }
+
+  .edu-item {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 6px 16px;
+  }
+
+  .edu-logo-wrap {
+    width: 44px;
+    height: 44px;
+  }
+
+  .edu-when {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px 12px;
     margin-top: 2px;
   }
 }
