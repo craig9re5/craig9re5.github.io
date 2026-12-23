@@ -1,5 +1,11 @@
 # Cloudflare Worker + D1 博客统计服务
 
+> **已通过 Cloudflare MCP 部署上线**：
+> - Worker 名称：`craig-blog-stats`
+> - 线上端点：`https://craig-blog-stats.craig9re5.workers.dev`
+> - D1 数据库：`craig-blog-stats-db`（`30dc4228-f587-42c0-9489-f95b42e9c083`）
+> - `STATS_API_TOKEN` 与 `UV_DAILY_SALT` 已作为 Worker Secrets 安全配置（不入库）。
+
 零 Cookie、不存原始 IP / User-Agent 的极简匿名统计后端，支持统计：
 - 每日浏览量（PV）与去重独立访客（UV）
 - 加密文章成功解锁次数（`unlock`）

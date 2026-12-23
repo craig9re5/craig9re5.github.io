@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "craig-blog-stats-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "30dc4228-f587-42c0-9489-f95b42e9c083"
     }
   ]
 }

@@ -13,7 +13,7 @@ permalink: pretty
 markdown: kramdown
 asset_version: "20261223"
 # 填写已部署的 Cloudflare Worker 统计端点后自动启用无 Cookie 匿名统计（留空则不加载统计脚本）
-analytics_endpoint: ""
+analytics_endpoint: "https://craig-blog-stats.craig9re5.workers.dev"
 sass:
   style: compressed
   sourcemap: never
