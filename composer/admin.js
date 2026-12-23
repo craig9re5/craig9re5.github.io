@@ -24,6 +24,7 @@
     githubToken: localStorage.getItem(GH_TOKEN_KEY) || '',
     statsEndpoint: localStorage.getItem(STATS_ENDPOINT_KEY) || '',
     statsToken: localStorage.getItem(STATS_TOKEN_KEY) || '',
+    statsTokenConfigured: false,
     strategy: localStorage.getItem(STRATEGY_KEY) || 'queue',
     posts: [],             // { fileName, raw, title, date, lang, tags, published, encFormat, hasEncExcerpt, excerpt, body, urlPath }
     origPosts: new Map(),  // fileName -> raw markdown before queued changes
@@ -416,6 +417,7 @@
         if (cfgJson.ok && cfgJson.siteConfig) {
           state.siteConfig = { ...cfgJson.siteConfig };
           state.origSiteConfig = { ...cfgJson.siteConfig };
+          state.statsTokenConfigured = Boolean(cfgJson.siteConfig.statsTokenConfigured);
         }
       }
     } else {
@@ -1279,6 +1281,17 @@
     document.getElementById('setting-gh-token').value = state.githubToken;
     document.getElementById('stats-endpoint-input').value = state.statsEndpoint;
     document.getElementById('stats-token-input').value = state.statsToken;
+    const statsTokenInput = document.getElementById('stats-token-input');
+    const statsMsg = document.getElementById('stats-test-msg');
+    if (state.engine === 'local' && state.statsTokenConfigured && !state.statsToken) {
+      statsTokenInput.placeholder = '已使用本地安全配置（tmp/stats-local.json），留空即可';
+      if (statsMsg && !statsMsg.textContent) {
+        statsMsg.textContent = '✓ 已自动从本地 tmp/stats-local.json 读取统计密钥，总览看板可直接连接。';
+        statsMsg.style.color = 'var(--ok)';
+      }
+    } else {
+      statsTokenInput.placeholder = '仅保存在当前浏览器 localStorage';
+    }
   }
 
   function queueSiteConfigPatch(patch, desc) {

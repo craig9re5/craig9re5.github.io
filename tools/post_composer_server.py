@@ -43,6 +43,7 @@ DEFAULT_RECORD_FILE = REPO_ROOT / "tmp" / "post-composer-server.json"
 SERVER_LOG_FILE = REPO_ROOT / "tmp" / "post-composer-server.log"
 SERVER_ERR_FILE = REPO_ROOT / "tmp" / "post-composer-server.err.log"
 LOCAL_VISIBILITY_FILE = REPO_ROOT / "tmp" / "local-post-visibility.json"
+LOCAL_STATS_CONFIG_FILE = REPO_ROOT / "tmp" / "stats-local.json"
 # 覆盖保存和删除都是不可逆的整文件操作，先往这里留一份。tmp/ 已在 .gitignore 中。
 POST_BACKUP_DIR = REPO_ROOT / "tmp" / "post-backups"
 MAX_BACKUPS_PER_POST = 10
@@ -623,10 +624,25 @@ def read_site_config() -> dict[str, object]:
         return val
 
     site_closed_raw = extract_scalar("site_closed", "false").lower()
+    local_stats = read_local_stats_config()
     return {
         "site_closed": site_closed_raw == "true",
         "site_closed_message": extract_scalar("site_closed_message", "This site is temporarily closed."),
-        "analytics_endpoint": extract_scalar("analytics_endpoint", ""),
+        "analytics_endpoint": extract_scalar("analytics_endpoint", "") or local_stats.get("endpoint", ""),
+        "statsTokenConfigured": bool(local_stats.get("token")),
+    }
+
+
+def read_local_stats_config() -> dict[str, str]:
+    try:
+        data = json.loads(LOCAL_STATS_CONFIG_FILE.read_text(encoding="utf-8-sig"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {
+        "endpoint": str(data.get("endpoint") or "").strip().rstrip("/"),
+        "token": str(data.get("token") or "").strip(),
     }
 
 
@@ -838,8 +854,9 @@ def proxy_stats_request(query_string: str, stats_token: str) -> tuple[int, dict[
         target_url = f"{endpoint}/api/stats?{urlencode({'range': rng})}"
 
     req_headers = {"Accept": "application/json", "User-Agent": "CraigBlogAdmin/1.0"}
-    if mode != "health" and stats_token:
-        req_headers["Authorization"] = f"Bearer {stats_token}"
+    effective_token = stats_token.strip() or read_local_stats_config().get("token", "")
+    if mode != "health" and effective_token:
+        req_headers["Authorization"] = f"Bearer {effective_token}"
     req = Request(target_url, headers=req_headers, method="GET")
     try:
         with urlopen(req, timeout=8) as resp:
