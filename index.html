@@ -154,14 +154,23 @@ lang: en-US
     <div class="chap-body">
       <div class="poster-grid">
         {% for item in latest_anim.items limit: 4 %}
+        {% if item.url %}
+        <a class="poster-card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+          <div class="poster-cover">
+            <img src="{{ item.poster | relative_url }}" alt="{{ item.title | escape }}" width="480" height="678" loading="lazy" decoding="async">
+          </div>
+          <h3 class="poster-title" lang="zh-Hans">{{ item.title }}</h3>
+          {% if item.studio %}<p class="poster-studio">{{ item.studio }}</p>{% endif %}
+        </a>
+        {% else %}
         <article class="poster-card">
           <div class="poster-cover">
             <img src="{{ item.poster | relative_url }}" alt="{{ item.title | escape }}" width="480" height="678" loading="lazy" decoding="async">
           </div>
           <h3 class="poster-title" lang="zh-Hans">{{ item.title }}</h3>
-          {% if item.original %}<p class="poster-orig">{{ item.original }}</p>{% endif %}
           {% if item.studio %}<p class="poster-studio">{{ item.studio }}</p>{% endif %}
         </article>
+        {% endif %}
         {% endfor %}
       </div>
     </div>

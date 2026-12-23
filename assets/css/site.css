@@ -892,6 +892,11 @@ time, .num {
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
+  transition: color 0.16s ease;
+}
+
+a.poster-card:hover .poster-title {
+  color: var(--accent);
 }
 
 .poster-orig {
