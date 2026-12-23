@@ -26,10 +26,14 @@ hide_page_heading: true
       <blockquote class="about-epigraph">我现在已经不做自己的梦了，有时候我觉得我是你。</blockquote>
     </div>
     <dl class="rows">
-      <dt>Name</dt>
-      <dd>{{ site.title }} / <span lang="ja">{{ site.author_handle }}</span></dd>
       <dt>Languages</dt>
-      <dd>Chinese(Native)/English(Fluent)/Japanese(N1)</dd>
+      <dd>
+        <ul class="lang-list">
+          <li><span>Chinese</span><span class="lang-level">Native</span></li>
+          <li><span>English</span><span class="lang-level">Fluent</span></li>
+          <li><span>Japanese</span><span class="lang-level">N1</span></li>
+        </ul>
+      </dd>
     </dl>
   </div>
 </section>
