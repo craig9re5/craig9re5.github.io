@@ -4,78 +4,171 @@ title: Home
 lang: en-US
 ---
 
-{% assign public_posts = site.posts | where_exp: "item", "item.encrypted != true" %}
-{% assign featured_post = public_posts.first %}
+<div class="container">
+  <section class="spread" aria-label="Introduction">
+    <div class="spread-text">
+      <img class="avatar" src="{{ '/assets/avatar.webp' | relative_url }}" alt="{{ site.title }} ({{ site.author_handle }}) avatar" width="60" height="60" decoding="async">
+      <h1 class="hero-title">{{ site.title }}</h1>
+      <p class="id-role" lang="{{ site.description_lang | default: 'ja' }}">{{ site.author_handle }} · {{ site.description }}</p>
 
-<section class="home-hero">
-  <div class="home-hero-grid">
-    <div class="home-hero-copy">
-      <nav class="ed-breadcrumbs editorial-only" aria-label="Breadcrumbs">
-        <ol>
-          <li><span>Blog</span></li>
-          <li><a href="{{ '/' | relative_url }}" aria-current="page">Overview</a></li>
-        </ol>
-      </nav>
-      <h1 class="home-hero-title">Notes on code, projects, and ideas worth keeping.</h1>
-      <p class="home-hero-lead editorial-only">Essays on architecture, engineering notes, everyday observations, and personal tools.</p>
-      <div class="hero-actions">
-        <a class="button-link" href="{{ '/about/' | relative_url }}">About Me</a>
-        <a class="button-link button-link-secondary" href="{{ '/archive/' | relative_url }}">Browse Archive</a>
+      <div class="about-copy">
+        <p lang="zh-Hans">「我现在已经不做自己的梦了，有时候我觉得我是你。」这里是我的个人笔记与随笔站，记录日常观察、阅读摘记、动画与一些顺手做的小工具。</p>
+        <p>I keep essays, field notes, and encrypted personal logs here. I also maintain <a class="ext-inline" href="{{ site.library_url | default: 'https://craig9re5.github.io/SwimLibrary/' }}" target="_blank" rel="noopener noreferrer">SwimLibrary (拾页书馆)</a>, a quiet reading index companion to this notebook.</p>
       </div>
-    </div>
 
-    {% if featured_post %}
-    <article class="home-hero-featured editorial-only" aria-label="Featured dispatch">
-      <div class="featured-card-top">
-        <span class="featured-kicker">LATEST ESSAY</span>
-        <time class="featured-date" datetime="{{ featured_post.date | date_to_xmlschema }}">{{ featured_post.date | date: "%b %-d, %Y" }}</time>
-      </div>
-      <h2 class="featured-title" lang="{{ featured_post.lang | default: site.lang | default: 'zh-Hans' }}">
-        <a class="card-link" href="{{ featured_post.url | relative_url }}">{{ featured_post.title }}</a>
-      </h2>
-      <div class="featured-meta">
-        {% if featured_post.tags and featured_post.tags.size > 0 %}
-        <span class="featured-tag">#{{ featured_post.tags.first }}</span>
-        {% endif %}
-        <span class="featured-arrow" aria-hidden="true">Read dispatch &rarr;</span>
-      </div>
-    </article>
-    {% endif %}
-  </div>
-</section>
-
-<div class="home-sheet-body">
-  <section class="content-section">
-    <div class="section-heading">
-      <div>
-        <p class="section-label">Latest writing</p>
-        <h2>Recent Posts</h2>
-      </div>
-      <a class="text-link" href="{{ '/archive/' | relative_url }}">View all posts</a>
-    </div>
-
-    {% if site.posts and site.posts.size > 0 %}
-    <div class="post-grid">
-      {% for post in site.posts limit: 3 %}
-      <article class="post-card">
-        <div class="post-card-top">
-          <p class="post-meta">{{ post.date | date: "%b %-d, %Y" }}</p>
-          {% if post.encrypted %}
-          <span class="post-card-tag editorial-only">Encrypted</span>
-          {% elsif post.tags and post.tags.size > 0 %}
-          <span class="post-card-tag editorial-only">#{{ post.tags.first }}</span>
-          {% endif %}
+      <div class="contact-row" aria-label="Contact and profile links">
+        <div class="contact-icons">
+          <a class="icon-btn" href="mailto:{{ site.email | default: 'craig9re5@gmail.com' }}" aria-label="Email">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.65"/>
+              <path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a class="icon-btn" href="{{ site.github_url | default: 'https://github.com/craig9re5' }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.03-.01-1.86-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.56 2.35 1.11 2.92.85.09-.67.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.09 0-1.13.39-2.06 1.03-2.79-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.06A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.5.36 1.9-1.33 2.74-1.06 2.74-1.06.56 1.42.21 2.47.11 2.73.64.73 1.03 1.66 1.03 2.79 0 3.96-2.33 4.82-4.56 5.08.36.32.68.95.68 1.92 0 1.39-.01 2.5-.01 2.84 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" fill="currentColor"/>
+            </svg>
+          </a>
+          <a class="icon-btn" href="{{ site.bilibili_url | default: 'https://space.bilibili.com/1005535595' }}" target="_blank" rel="noopener noreferrer" aria-label="Bilibili">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+              <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.4-.947.249-.249.56-.373.933-.373Z" fill="currentColor"/>
+            </svg>
+          </a>
+          <a class="icon-btn" href="{{ '/feed.xml' | relative_url }}" aria-label="RSS Feed">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+              <circle cx="6" cy="18" r="1.6" fill="currentColor"/>
+            </svg>
+          </a>
         </div>
-        <h3><a class="card-link" href="{{ post.url | relative_url }}" lang="{{ post.lang | default: site.lang | default: 'en-US' }}">{{ post.title }}</a></h3>
-        {% assign card_excerpt = post.excerpt | strip_html | strip %}
-        {% if card_excerpt != "" %}
-        <p lang="{{ post.lang | default: site.lang | default: 'en-US' }}">{{ card_excerpt | truncate: 150 }}</p>
-        {% endif %}
-      </article>
-      {% endfor %}
+        <span class="contact-divider" aria-hidden="true"></span>
+        <a class="contact-about-link" href="{{ '/about/' | relative_url }}">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.65"/>
+            <path d="M5 19.5c1.4-3.4 4-5.2 7-5.2s5.6 1.8 7 5.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+          <span>About Me</span>
+        </a>
+      </div>
     </div>
-    {% else %}
-    <p class="empty-state">The archive is empty for now. The first post will show up here automatically.</p>
-    {% endif %}
+
+    <figure class="spread-figure">
+      <div class="frame">
+        <img src="{{ '/assets/img/hero-cover.svg' | relative_url }}" alt="Minimalist dusk window overlooking a quiet river skyline" width="1280" height="800" fetchpriority="high">
+      </div>
+      {% if site.hero_credit %}<figcaption class="credit num">{{ site.hero_credit }}</figcaption>{% endif %}
+    </figure>
   </section>
+
+  {% if site.data.news and site.data.news.size > 0 %}
+  <section class="chap" aria-labelledby="chap-news-h">
+    <div class="chap-head">
+      <h2 id="chap-news-h">News</h2>
+    </div>
+    <div class="chap-body">
+      <ul class="news-list">
+        {% for item in site.data.news %}
+        <li>
+          <time class="news-date num" datetime="{{ item.date | replace: '.', '-' }}">{{ item.date }}</time>
+          <p lang="{{ item.lang | default: 'zh-Hans' }}">
+            {{ item.text }}{% if item.link_url %}{% if item.link_external %}<a class="ext-inline" href="{{ item.link_url }}" target="_blank" rel="noopener noreferrer">{{ item.link_text }}</a>{% else %}<a class="inline-link" href="{{ item.link_url | relative_url }}">{{ item.link_text }}</a>{% endif %}{% endif %}{{ item.text_after }}
+          </p>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if site.data.projects and site.data.projects.size > 0 %}
+  <section class="chap" aria-labelledby="chap-projects-h">
+    <div class="chap-head">
+      <h2 id="chap-projects-h">Projects</h2>
+    </div>
+    <div class="chap-body">
+      <div class="proj-list">
+        {% for project in site.data.projects %}
+        <article class="proj-item">
+          <div class="proj-head">
+            <h3 class="proj-name">{{ project.name }}{% if project.cjk %} <span class="proj-cjk" lang="zh-Hans">{{ project.cjk }}</span>{% endif %}</h3>
+            {% if project.links and project.links.size > 0 %}
+            <div class="proj-links">
+              {% for link in project.links %}
+              <a class="mono-link" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }} <span aria-hidden="true">&#8599;</span></a>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          <p class="proj-desc">{{ project.description }}</p>
+
+          {% if project.sub and project.sub.size > 0 %}
+            {% for sub in project.sub %}
+            <div class="proj-sub">
+              <div class="proj-head">
+                <h4 class="proj-sub-name">{{ sub.name }}</h4>
+                {% if sub.badge %}<span class="mono-badge">{{ sub.badge }}</span>{% endif %}
+              </div>
+              <p class="proj-desc">{{ sub.description }}</p>
+            </div>
+            {% endfor %}
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="chap" aria-labelledby="chap-notes-h">
+    <div class="chap-head">
+      <h2 id="chap-notes-h">Recent Notes</h2>
+      <a class="chap-more" href="{{ '/notes/' | relative_url }}">All notes <span aria-hidden="true">&#8594;</span></a>
+    </div>
+    <div class="chap-body">
+      {% if site.posts and site.posts.size > 0 %}
+      <ul class="recent-notes-list">
+        {% for post in site.posts limit: 5 %}
+        {% assign row_cat = 'Notes' %}
+        {% if post.tags and post.tags.size > 0 %}
+          {% assign row_cat = post.tags.first | capitalize %}
+        {% endif %}
+        <li>
+          <a class="recent-note-row" href="{{ post.url | relative_url }}">
+            <time class="rn-date num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+            <span class="rn-title" lang="{{ post.lang | default: 'zh-Hans' }}">{{ post.title }}</span>
+            <span class="rn-meta">{{ row_cat }}{% if post.encrypted %} · Encrypted{% endif %}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-state">No notes yet.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% assign latest_anim = site.data.animation.first %}
+  {% if latest_anim and latest_anim.items.size > 0 %}
+  <section class="chap" aria-labelledby="chap-anim-h">
+    <div class="chap-head">
+      <h2 id="chap-anim-h">Animation</h2>
+      <p class="chap-note num" lang="zh-Hans">{{ latest_anim.month }} · {{ latest_anim.label }}</p>
+      <a class="chap-more" href="{{ '/animation/' | relative_url }}">All animation <span aria-hidden="true">&#8594;</span></a>
+    </div>
+    <div class="chap-body">
+      <div class="poster-grid">
+        {% for item in latest_anim.items limit: 4 %}
+        <article class="poster-card">
+          <div class="poster-cover">
+            <img src="{{ item.poster | relative_url }}" alt="{{ item.title | escape }}" width="480" height="678" loading="lazy" decoding="async">
+          </div>
+          <h3 class="poster-title" lang="zh-Hans">{{ item.title }}</h3>
+          {% if item.original %}<p class="poster-orig">{{ item.original }}</p>{% endif %}
+          {% if item.studio %}<p class="poster-studio">{{ item.studio }}</p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
 </div>

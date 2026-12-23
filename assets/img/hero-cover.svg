@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="Minimalist dusk window overlooking a quiet river skyline">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#30485e"/>
+      <stop offset="46%" stop-color="#607b92"/>
+      <stop offset="74%" stop-color="#c6c2ba"/>
+      <stop offset="100%" stop-color="#e9dfd0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8b9aa6"/>
+      <stop offset="45%" stop-color="#536b7f"/>
+      <stop offset="100%" stop-color="#2c3e4f"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="68%" cy="56%" r="36%">
+      <stop offset="0%" stop-color="#f7efe0" stop-opacity="0.92"/>
+      <stop offset="35%" stop-color="#e6cfb0" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#c6c2ba" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloudGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f2ece1" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#f7f2e8" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#e7ddd0" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="sillLight" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#ebe5da"/>
+      <stop offset="65%" stop-color="#dfd8cb"/>
+      <stop offset="100%" stop-color="#c9c2b5"/>
+    </linearGradient>
+    <linearGradient id="wallLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e5e1d8"/>
+      <stop offset="100%" stop-color="#f0ece3"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f6f3ed" stop-opacity="0.94"/>
+      <stop offset="38%" stop-color="#e9e4db" stop-opacity="0.88"/>
+      <stop offset="72%" stop-color="#f4f0e8" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#dfe2e4" stop-opacity="0.12"/>
+    </linearGradient>
+    <filter id="paperGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.13  0 0 0 0 0.15  0 0 0 0.045 0" in="noise"/>
+    </filter>
+    <clipPath id="windowClip">
+      <rect x="256" y="64" width="908" height="584" rx="2"/>
+    </clipPath>
+  </defs>
+
+  <!-- Interior wall backdrop -->
+  <rect width="1280" height="800" fill="#efebe3"/>
+  <rect x="0" y="0" width="256" height="800" fill="url(#wallLeft)"/>
+  <rect x="1164" y="0" width="116" height="800" fill="#e8e4dc"/>
+  <rect x="0" y="648" width="1280" height="152" fill="#e6e0d5"/>
+
+  <!-- Soft daylight cast onto left wall -->
+  <polygon points="0,715 256,648 256,64 116,0 0,0" fill="#f9f5ec" opacity="0.35"/>
+
+  <!-- Window exterior scene -->
+  <g clip-path="url(#windowClip)">
+    <rect x="256" y="64" width="908" height="418" fill="url(#sky)"/>
+    <rect x="256" y="64" width="908" height="418" fill="url(#sunGlow)"/>
+
+    <!-- Setting sun disc -->
+    <circle cx="878" cy="396" r="54" fill="#fbf5e8" opacity="0.88"/>
+    <circle cx="878" cy="396" r="88" fill="#f3e6cf" opacity="0.22"/>
+
+    <!-- Minimal clouds -->
+    <path d="M290 218 C365 204 440 202 522 214 C576 222 612 212 668 218 C705 222 720 229 676 232 L308 232 Z" fill="url(#cloudGrad)"/>
+    <path d="M740 168 C808 152 908 156 978 168 C1038 178 1094 170 1146 177 L1146 190 L768 190 Z" fill="url(#cloudGrad)" opacity="0.72"/>
+    <path d="M460 288 C550 278 650 275 744 284 C812 290 880 282 952 290 L952 298 L475 298 Z" fill="#f6efe3" opacity="0.34"/>
+
+    <!-- Distant hills -->
+    <path d="M256 442 Q410 388 575 426 T920 416 Q1048 394 1164 428 L1164 484 L256 484 Z" fill="#6f8090" opacity="0.52"/>
+    <path d="M256 458 Q450 422 645 450 T1164 444 L1164 484 L256 484 Z" fill="#4f6375" opacity="0.64"/>
+
+    <!-- Minimalist skyline silhouettes -->
+    <g fill="#364859" opacity="0.82">
+      <rect x="330" y="424" width="26" height="60"/>
+      <rect x="360" y="400" width="34" height="84"/>
+      <rect x="398" y="432" width="22" height="52"/>
+      <rect x="424" y="388" width="28" height="96"/>
+      <rect x="456" y="416" width="44" height="68"/>
+      <rect x="524" y="436" width="32" height="48"/>
+      <rect x="560" y="408" width="22" height="76"/>
+      <rect x="588" y="366" width="26" height="118"/>
+      <polygon points="596,366 601,334 606,366"/>
+      <rect x="620" y="418" width="38" height="66"/>
+      <rect x="668" y="438" width="46" height="46"/>
+      <rect x="748" y="430" width="28" height="54"/>
+      <rect x="962" y="422" width="36" height="62"/>
+      <rect x="1004" y="394" width="30" height="90"/>
+      <rect x="1038" y="418" width="48" height="66"/>
+      <rect x="1092" y="434" width="34" height="50"/>
+    </g>
+
+    <!-- Warm tiny building lights -->
+    <g fill="#f5deb5" opacity="0.55">
+      <rect x="370" y="414" width="3" height="3"/><rect x="380" y="426" width="3" height="3"/>
+      <rect x="432" y="402" width="3" height="3"/><rect x="440" y="418" width="3" height="3"/>
+      <rect x="596" y="384" width="3" height="3"/><rect x="604" y="402" width="3" height="3"/>
+      <rect x="1014" y="412" width="3" height="3"/><rect x="1024" y="428" width="3" height="3"/>
+    </g>
+
+    <!-- Calm river plane -->
+    <rect x="256" y="482" width="908" height="166" fill="url(#water)"/>
+
+    <!-- Sun reflection ripples -->
+    <g fill="#f6ead4">
+      <rect x="822" y="492" width="112" height="3" rx="1.5" opacity="0.68"/>
+      <rect x="838" y="504" width="84" height="2.5" rx="1.25" opacity="0.52"/>
+      <rect x="808" y="518" width="136" height="3" rx="1.5" opacity="0.45"/>
+      <rect x="846" y="534" width="76" height="2" rx="1" opacity="0.38"/>
+      <rect x="816" y="550" width="122" height="2.5" rx="1.25" opacity="0.3"/>
+      <rect x="854" y="570" width="64" height="2" rx="1" opacity="0.22"/>
+      <rect x="830" y="592" width="96" height="2" rx="1" opacity="0.16"/>
+    </g>
+
+    <!-- Distant powerline arcs & utility pole -->
+    <path d="M256 368 Q560 412 880 390 T1164 362" fill="none" stroke="#2c3a47" stroke-width="1" opacity="0.34"/>
+    <path d="M256 382 Q570 426 890 402 T1164 374" fill="none" stroke="#2c3a47" stroke-width="0.9" opacity="0.24"/>
+
+    <!-- Minimal birds -->
+    <g fill="none" stroke="#2d3e4f" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
+      <path d="M746 286 Q752 280 758 286 Q764 280 770 286"/>
+      <path d="M782 272 Q786 268 790 272 Q794 268 798 272"/>
+      <path d="M718 298 Q721 294 725 298 Q729 294 732 298"/>
+    </g>
+  </g>
+
+  <!-- Subtle architectural window mullions -->
+  <rect x="256" y="64" width="908" height="584" fill="none" stroke="#3c4248" stroke-width="14"/>
+  <rect x="263" y="71" width="894" height="570" fill="none" stroke="#d9d4ca" stroke-width="2" opacity="0.65"/>
+  <line x1="636" y1="64" x2="636" y2="648" stroke="#3c4248" stroke-width="10"/>
+  <line x1="256" y1="454" x2="1164" y2="454" stroke="#3c4248" stroke-width="5" opacity="0.82"/>
+
+  <!-- Sheer left curtain drape -->
+  <path d="M242 56 L422 56 C410 180 398 310 416 446 C432 545 404 640 392 742 L242 742 Z" fill="url(#curtain)"/>
+  <path d="M294 56 C284 210 278 360 296 520 C306 600 290 676 282 742" fill="none" stroke="#cfc9bc" stroke-width="1.5" opacity="0.55"/>
+  <path d="M350 56 C340 220 336 355 358 510 C370 590 350 675 344 742" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+
+  <!-- Window sill and quiet desk objects -->
+  <rect x="220" y="648" width="978" height="22" fill="url(#sillLight)"/>
+  <rect x="220" y="670" width="978" height="10" fill="#d3cdc0"/>
+  <line x1="220" y1="648" x2="1198" y2="648" stroke="#fbf8f2" stroke-width="1.5" opacity="0.8"/>
+
+  <!-- Stacked books -->
+  <g transform="translate(932, 608)">
+    <rect x="0" y="24" width="128" height="16" rx="2" fill="#3e5b74"/>
+    <rect x="10" y="10" width="108" height="14" rx="2" fill="#b8afa1"/>
+    <rect x="20" y="0" width="84" height="10" rx="1.5" fill="#d8cfc0"/>
+    <rect x="4" y="28" width="12" height="8" rx="1" fill="#f2ede3" opacity="0.35"/>
+  </g>
+
+  <!-- Ceramic mug with subtle steam -->
+  <g transform="translate(866, 616)">
+    <path d="M0 4 L28 4 L26 28 Q25 32 14 32 Q3 32 2 28 Z" fill="#f2eee6" stroke="#c8c2b6" stroke-width="1.5"/>
+    <path d="M27 10 Q36 10 36 18 Q36 26 26 25" fill="none" stroke="#c8c2b6" stroke-width="2"/>
+    <path d="M9 -4 Q6 -12 10 -20" fill="none" stroke="#f7f4ee" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+    <path d="M18 -6 Q21 -14 17 -23" fill="none" stroke="#f7f4ee" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+  </g>
+
+  <!-- Paper grain overlay -->
+  <rect width="1280" height="800" filter="url(#paperGrain)" pointer-events="none"/>
+</svg>

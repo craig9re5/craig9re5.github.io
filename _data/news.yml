@@ -1,0 +1,22 @@
+# Home page NEWS chapter entries.
+# Supported fields: date, text, link_text, link_url, link_external, text_after, lang
+
+- date: "2026.12"
+  lang: zh-Hans
+  text: "站点完成全新改版上线：统一极简期刊纸面设计、自托管可变字体，并调整栏目为 Home / Notes / Animation / About Me。"
+
+- date: "2026.08"
+  lang: zh-Hans
+  text: "发布随笔并完成 "
+  link_text: "Notes"
+  link_url: "/notes/"
+  link_external: false
+  text_after: " 的 Web Crypto v2 客户端加密文章迁移。"
+
+- date: "2026.06"
+  lang: zh-Hans
+  text: "上线 "
+  link_text: "SwimLibrary（拾页书馆）"
+  link_url: "https://craig9re5.github.io/SwimLibrary/"
+  link_external: true
+  text_after: "，作为独立的阅读与藏书归档入口。"

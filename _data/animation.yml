@@ -1,0 +1,43 @@
+# Animation page & Home Animation chapter entries.
+# Replace placeholder titles, original titles, studios, and poster paths with real assets
+# under /assets/img/animation/ (recommended 480x678 portrait aspect ratio).
+
+- month: "2026.12"
+  label: "本月追番"
+  items:
+    - title: "剧目占位 01"
+      original: "Winter Title Placeholder I"
+      studio: "Studio A · 示例"
+      poster: "/assets/img/animation/poster-1.svg"
+    - title: "剧目占位 02"
+      original: "Winter Title Placeholder II"
+      studio: "Studio B · 示例"
+      poster: "/assets/img/animation/poster-2.svg"
+    - title: "剧目占位 03"
+      original: "Winter Title Placeholder III"
+      studio: "Studio C · 示例"
+      poster: "/assets/img/animation/poster-3.svg"
+    - title: "剧目占位 04"
+      original: "Winter Title Placeholder IV"
+      studio: "Studio D · 示例"
+      poster: "/assets/img/animation/poster-4.svg"
+
+- month: "2026.10"
+  label: "秋季完结"
+  items:
+    - title: "剧目占位 05"
+      original: "Autumn Title Placeholder V"
+      studio: "Studio E · 示例"
+      poster: "/assets/img/animation/poster-5.svg"
+    - title: "剧目占位 06"
+      original: "Autumn Title Placeholder VI"
+      studio: "Studio F · 示例"
+      poster: "/assets/img/animation/poster-6.svg"
+    - title: "剧目占位 07"
+      original: "Autumn Title Placeholder VII"
+      studio: "Studio G · 示例"
+      poster: "/assets/img/animation/poster-7.svg"
+    - title: "剧目占位 08"
+      original: "Autumn Title Placeholder VIII"
+      studio: "Studio H · 示例"
+      poster: "/assets/img/animation/poster-8.svg"

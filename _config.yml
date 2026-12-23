@@ -1,9 +1,16 @@
 title: Craig Tateishi
+author_handle: クレゴ
 description: ようこそ　クレゴの世界へ
 description_lang: ja
 url: https://craig9re5.github.io
 baseurl: ""
 lang: en-US
+email: craig9re5@gmail.com
+github_username: craig9re5
+github_url: "https://github.com/craig9re5"
+bilibili_url: "https://space.bilibili.com/1005535595"
+library_url: "https://craig9re5.github.io/SwimLibrary/"
+hero_credit: "Editorial Dusk · 16:10"
 site_closed: false
 site_closed_message: "This site is temporarily closed."
 avatar_url: "https://avatars.githubusercontent.com/u/200924220?s=400&u=b3885895e64a7b94b007e42ef446a49b895ede6e&v=4"
@@ -11,9 +18,8 @@ theme: jekyll-theme-cayman
 show_downloads: false
 permalink: pretty
 markdown: kramdown
+highlighter: rouge
 asset_version: "20261223"
-# 填写已部署的 Cloudflare Worker 统计端点后自动启用无 Cookie 匿名统计（留空则不加载统计脚本）
-analytics_endpoint: "https://craig-blog-stats.craig9re5.workers.dev"
 sass:
   style: compressed
   sourcemap: never
@@ -33,7 +39,6 @@ comments:
   lang: zh-CN
 exclude:
   - tools
-  - worker
   - tmp
   - docs
   - test

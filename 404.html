@@ -3,14 +3,16 @@ layout: page
 title: Page not found
 permalink: /404.html
 description: The page may have moved, or the address may be incorrect.
-kicker: Error 404
 page_class: not-found-page
 lang: en
 sitemap: false
 ---
 
-<p class="empty-state">Try the archive, or return to the home page.</p>
-<div class="hero-actions">
-  <a class="button-link" href="{{ '/' | relative_url }}">Back home</a>
-  <a class="button-link button-link-secondary" href="{{ '/archive/' | relative_url }}">Browse archive</a>
+<div class="not-found-block">
+  <p class="not-found-kicker num">404</p>
+  <p class="not-found-message">Try browsing the notes archive, or return to the home page.</p>
+  <div class="not-found-actions">
+    <a class="primary-subtle-btn" href="{{ '/' | relative_url }}">Back home</a>
+    <a class="subtle-btn" href="{{ '/notes/' | relative_url }}">Browse notes</a>
+  </div>
 </div>

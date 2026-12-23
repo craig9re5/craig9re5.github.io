@@ -1,0 +1,24 @@
+# Home page PROJECTS chapter entries.
+# Supported fields: name, cjk, description, links (label/url), sub (name/badge/description)
+
+- name: "SwimLibrary"
+  cjk: "拾页书馆"
+  description: "A companion reading library and personal shelf index, linked from Craig’s notebook for long-term collecting and quiet browsing."
+  links:
+    - label: "Website"
+      url: "https://craig9re5.github.io/SwimLibrary/"
+    - label: "GitHub"
+      url: "https://github.com/craig9re5"
+
+- name: "Craig’s Notebook (MyWeb)"
+  description: "A lightweight Jekyll-powered personal journal built for bilingual CJK/English essays, quiet reading typography, and zero-backend publishing."
+  links:
+    - label: "GitHub"
+      url: "https://github.com/craig9re5/craig9re5.github.io"
+  sub:
+    - name: "Local Post Composer"
+      badge: "local tool"
+      description: "Browser-based Markdown editor running locally on 127.0.0.1:4173 with live preview, image asset placement, and Web Crypto v2 client-side encryption."
+    - name: "Web Crypto v2 Reader"
+      badge: "AES-GCM"
+      description: "Client-side decryption gate for private entries with dynamic Markdown rendering, table-of-contents hydration, and deferred Giscus comments."

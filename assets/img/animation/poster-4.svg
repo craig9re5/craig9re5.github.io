@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 678" width="480" height="678" role="img" aria-label="Minimalist poster artwork in amber dusk palette">
+  <defs>
+    <linearGradient id="p4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38303d"/>
+      <stop offset="56%" stop-color="#8b5b52"/>
+      <stop offset="100%" stop-color="#dfad76"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="678" fill="url(#p4)"/>
+  <rect x="0" y="388" width="480" height="290" fill="#252028" opacity="0.72"/>
+  <circle cx="240" cy="368" r="78" fill="#f9e6c1" opacity="0.92"/>
+  <g fill="#f9e6c1" opacity="0.45">
+    <rect x="176" y="408" width="128" height="4" rx="2"/>
+    <rect x="196" y="424" width="88" height="3" rx="1.5"/>
+    <rect x="210" y="440" width="60" height="2.5" rx="1.25"/>
+  </g>
+  <line x1="36" y1="42" x2="444" y2="42" stroke="#f7ead6" stroke-opacity="0.32" stroke-width="1"/>
+  <text x="36" y="72" font-family="ui-monospace, monospace" font-size="14" letter-spacing="3" fill="#f5e7d2" opacity="0.86">WINTER · 2026</text>
+  <text x="36" y="616" font-family="Georgia, serif" font-size="28" fill="#f6efe3">No. 04</text>
+  <text x="36" y="642" font-family="ui-monospace, monospace" font-size="11" letter-spacing="2.2" fill="#d9c6b0" opacity="0.78">PLACEHOLDER POSTER</text>
+</svg>

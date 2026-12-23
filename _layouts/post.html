@@ -2,303 +2,161 @@
 layout: default
 ---
 
-{% include site-nav.html %}
-
-{% assign asset_version = site.asset_version | default: '20261221' %}
-{% assign current_lang = page.lang | default: site.lang | default: 'en' %}
+{% assign asset_version = site.asset_version | default: '20261223' %}
+{% assign current_lang = page.lang | default: site.lang | default: 'zh-Hans' %}
 {% assign clean_content = content | strip_html %}
 {% assign word_count = clean_content | number_of_words %}
 {% assign char_count = clean_content | size %}
 {% if current_lang == 'zh-Hans' or current_lang == 'zh' or current_lang == 'ja' %}
   {% assign est_minutes = char_count | divided_by: 350 | at_least: 1 %}
   {% assign count_stat = char_count | append: " 字" %}
-  {% assign reading_stat = est_minutes | append: " 分钟阅读" %}
+  {% assign reading_stat = est_minutes | append: " min read" %}
 {% else %}
   {% assign est_minutes = word_count | divided_by: 200 | at_least: 1 %}
   {% assign count_stat = word_count | append: " words" %}
   {% assign reading_stat = est_minutes | append: " min read" %}
 {% endif %}
-{% assign canonical_post_url = site.url | append: page.url %}
-{% assign primary_category = page.breadcrumb_category %}
-{% assign primary_category_href = '/archive/' %}
 {% if page.tags and page.tags.size > 0 %}
-  {% assign first_tag_slug = page.tags.first | downcase | url_encode %}
-  {% assign primary_category_href = '/archive/?tag=' | append: first_tag_slug %}
-{% endif %}
-{% if primary_category == nil or primary_category == "" %}
-  {% if page.tags and page.tags.size > 0 %}
-    {% assign primary_category = page.tags.first | capitalize %}
-  {% else %}
-    {% assign primary_category = 'Essays' %}
-  {% endif %}
+  {% assign primary_category = page.tags.first | capitalize %}
+{% else %}
+  {% assign primary_category = 'Notes' %}
 {% endif %}
 
-<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<div class="banner">
+  <img src="{{ '/assets/img/notes-banner.svg' | relative_url }}" alt="" width="1600" height="520" decoding="async">
+  <div class="banner-fade" aria-hidden="true"></div>
+</div>
 
-<article class="page-shell post-shell" lang="{{ current_lang }}">
-  <header class="page-heading page-heading-post">
-    <div class="post-hero-container">
-      <div class="post-hero-grid{% if page.hero_image %} has-media{% endif %}">
-        <div class="post-hero-copy">
-          <nav class="ed-breadcrumbs editorial-only" aria-label="Breadcrumbs">
-            <ol>
-              <li><a href="{{ '/' | relative_url }}">Blog</a></li>
-              <li><a href="{{ primary_category_href | relative_url }}">{{ primary_category }}</a></li>
-              <li><a href="{{ page.url | relative_url }}" aria-current="page">{{ page.title | truncate: 28 }}</a></li>
-            </ol>
-          </nav>
+<div class="container shell">
+  <aside class="side" aria-label="Article sidebar">
+    {% include notes-profile-card.html %}
 
-          <h1 id="article-title" tabindex="-1">{{ page.title }}</h1>
-
-          <div class="post-header-meta">
-            <img
-              class="ed-author-avatar editorial-only"
-              src="{{ '/assets/avatar.webp' | relative_url }}"
-              alt=""
-              width="28"
-              height="28"
-              decoding="async"
-            >
-            <span class="ed-author-name editorial-only">{{ page.author | default: site.title }}</span>
-            <span class="ed-meta-pipe editorial-only" aria-hidden="true"></span>
-            <span class="ed-published-prefix editorial-only">Published on</span>
-            <time class="post-date" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
-            {% if page.encrypted %}
-            <span id="decrypted-post-stats" class="decrypted-post-stats" hidden>
-              <span class="meta-sep" aria-hidden="true">&bull;</span>
-              <span class="post-word-count" id="decrypted-word-count"></span>
-              <span class="meta-sep" aria-hidden="true">&bull;</span>
-              <span class="post-reading-time" id="decrypted-reading-time"></span>
-            </span>
-            {% else %}
-            <span class="meta-sep" aria-hidden="true">&bull;</span>
-            <span class="post-word-count">{{ count_stat }}</span>
-            <span class="meta-sep" aria-hidden="true">&bull;</span>
-            <span class="post-reading-time">{{ reading_stat }}</span>
-            {% endif %}
-          </div>
-
-          <div class="post-local-edit" id="post-local-edit" data-post-file="{{ page.name | escape }}" hidden>
-            <a class="button-link button-link-secondary post-local-edit-link" href="http://127.0.0.1:4173/post-composer.html">编辑此文</a>
-            <p>仅在本地预览环境显示，点击后会打开本地发帖器并载入当前 Markdown。</p>
-          </div>
-        </div>
-
-        {% if page.hero_image %}
-        <div class="post-hero-media editorial-only">
-          <figure class="post-hero-figure">
-            <img
-              class="post-hero-image"
-              src="{{ page.hero_image | relative_url }}"
-              alt="{{ page.hero_image_alt | default: page.title | escape }}"
-              width="{{ page.hero_image_width | default: 1024 }}"
-              height="{{ page.hero_image_height | default: 1024 }}"
-              fetchpriority="high"
-              decoding="async"
-            >
-          </figure>
-        </div>
-        {% endif %}
-      </div>
+    <div class="w-card toc" id="post-toc-card" hidden aria-labelledby="post-toc-title">
+      <h2 class="w-title" id="post-toc-title">On this page</h2>
+      <ol class="toc-list" id="post-toc-list"></ol>
     </div>
-  </header>
+  </aside>
 
-  <div class="post-reading-band">
-    <div class="post-reading-container">
-      <div class="post-reading-layout">
-        <aside class="post-rail editorial-only" aria-label="Article navigation and actions">
-          <div class="rail-sticky">
-            <section class="share-block" aria-labelledby="share-heading">
-              <h2 id="share-heading" class="rail-heading">Share this Article</h2>
-              <div class="share-actions">
-                <span class="copy-control">
-                  <button
-                    type="button"
-                    class="rail-icon-btn copy-button"
-                    command="--copy"
-                    commandfor="ed-share-url"
-                    aria-label="Copy article link"
-                  >
-                    <svg class="icon-copy" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <svg class="icon-check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                      <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </button>
-                  <span class="copy-tip" role="status"></span>
-                </span>
-                <input
-                  id="ed-share-url"
-                  class="visually-hidden"
-                  type="text"
-                  value="{{ canonical_post_url | escape }}"
-                  readonly
-                  tabindex="-1"
-                  aria-hidden="true"
-                >
-
-                <a
-                  class="rail-icon-btn"
-                  href="https://twitter.com/intent/tweet?text={{ page.title | url_encode }}&amp;url={{ canonical_post_url | url_encode }}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Share on X (opens in a new tab)"
-                >
-                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"/>
-                  </svg>
-                </a>
-
-                <a
-                  class="rail-icon-btn"
-                  href="mailto:?subject={{ page.title | url_encode }}&amp;body={{ canonical_post_url | url_encode }}"
-                  aria-label="Share via email"
-                >
-                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/>
-                    <path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </a>
-              </div>
-            </section>
-
-            <section class="ed-toc-card" id="ed-toc-card" aria-labelledby="ed-toc-heading" hidden>
-              <h2 id="ed-toc-heading" class="rail-heading">In this Article</h2>
-              <nav class="ed-toc-nav" aria-label="In this Article">
-                <ol id="ed-toc-list" class="ed-toc-list"></ol>
-              </nav>
-            </section>
-
-            <section class="ed-rail-card" aria-labelledby="ed-rail-card-heading">
-              <div class="ed-rail-card-art" aria-hidden="true">
-                <svg viewBox="0 0 120 44" width="120" height="44">
-                  <rect x="6" y="8" width="46" height="28" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.18"/>
-                  <line x1="13" y1="16" x2="43" y2="16" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="13" y1="23" x2="36" y2="23" stroke="currentColor" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/>
-                  <rect x="60" y="8" width="52" height="28" rx="5" fill="#2A6B66" fill-opacity="0.14" stroke="#2A6B66" stroke-opacity="0.35"/>
-                  <circle cx="72" cy="22" r="5.5" fill="#C45D44" fill-opacity="0.8"/>
-                  <line x1="83" y1="18" x2="103" y2="18" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="83" y1="25" x2="98" y2="25" stroke="currentColor" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <p class="ed-rail-kicker">{{ primary_category | upcase }}</p>
-              <h2 id="ed-rail-card-heading" class="ed-rail-card-title">{{ site.title | default: 'Craig Tateishi' }}</h2>
-              {% if page.tags and page.tags.size > 0 %}
-              <div class="ed-rail-tags">
-                {% for tag in page.tags limit: 4 %}
-                {% assign rail_tag_slug = tag | downcase | url_encode %}
-                <a class="ed-rail-tag" href="{{ '/archive/?tag=' | append: rail_tag_slug | relative_url }}">#{{ tag }}</a>
-                {% endfor %}
-              </div>
-              {% else %}
-              <p class="ed-rail-card-desc">Published on {{ page.date | date: "%B %-d, %Y" }}</p>
-              {% endif %}
-              <div class="ed-rail-actions">
-                <a class="ed-rail-btn" href="{{ '/archive/' | relative_url }}">
-                  <span>All Posts</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </div>
-            </section>
-          </div>
-        </aside>
-
-        <div class="post-main-column">
+  <div class="notes-main">
+    <article class="w-card post" lang="{{ current_lang }}">
+      <div class="post-head">
+        <div class="w-meta post-top-meta">
+          <a class="meta-back" href="{{ '/notes/' | relative_url }}">&#8592; All notes</a>
+          <span aria-hidden="true">·</span>
+          <time class="num" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
+          <span aria-hidden="true">·</span>
+          <span>{{ primary_category }}</span>
           {% if page.encrypted %}
-          <div id="encrypted-warning" class="encrypted-warning-box" lang="zh-Hans">
-            <div class="lock-icon" aria-hidden="true">🔒</div>
-            <h3>该文章已被加密保护</h3>
-            <p>请输入访问密码以查看内容：</p>
-            <div class="password-input-row">
-              <label class="sr-only" for="decrypt-password-input">访问密码</label>
-              <input
-                class="decrypt-password-input"
-                type="password"
-                id="decrypt-password-input"
-                placeholder="输入密码…"
-                autocomplete="current-password"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                aria-invalid="false"
-                data-error="decrypt-error-msg"
-                autofocus
-              />
-              <button class="button-link decrypt-button" id="decrypt-btn" type="button">确认解密</button>
-            </div>
-            <p id="decrypt-error-msg" class="decrypt-error" role="alert" aria-live="assertive" hidden>密码错误，请重新输入。</p>
-          </div>
+          <span aria-hidden="true">·</span>
+          <span class="lock-inline">
+            <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span id="post-lock-status">Encrypted</span>
+          </span>
+          {% endif %}
+        </div>
 
-          <div id="decrypted-post-body" class="post-body" lang="{{ current_lang }}" style="display: none; opacity: 0; transition: opacity 0.4s ease;"></div>
+        <h1 class="post-title" id="article-title" tabindex="-1">{{ page.title }}</h1>
+
+        <p class="post-stat num">
+          {% if page.encrypted %}
+          <span id="decrypted-post-stats" hidden>
+            <span id="decrypted-word-count"></span>
+            <span aria-hidden="true"> · </span>
+            <span id="decrypted-reading-time"></span>
+            {% if page.tags and page.tags.size > 0 %}<span aria-hidden="true"> · </span>{% endif %}
+          </span>
+          <span id="encrypted-stat-prefix">Web Crypto v2{% if page.tags and page.tags.size > 0 %} · {% endif %}</span>
           {% else %}
-          <div class="post-body" id="post-content-body" lang="{{ current_lang }}">
-            {{ content }}
-          </div>
+          <span>{{ count_stat }} · {{ reading_stat }}{% if page.tags and page.tags.size > 0 %} · {% endif %}</span>
           {% endif %}
-
           {% if page.tags and page.tags.size > 0 %}
-          <ul class="post-tags-bar editorial-only" role="list" aria-label="Article tags">
-            {% for tag in page.tags %}
-            {% assign pill_tag_slug = tag | downcase | url_encode %}
-            <li><a class="ed-tag-pill" href="{{ '/archive/?tag=' | append: pill_tag_slug | relative_url }}">#{{ tag }}</a></li>
-            {% endfor %}
-          </ul>
+            {% for tag in page.tags %}#{{ tag }}{% unless forloop.last %} {% endunless %}{% endfor %}
           {% endif %}
+        </p>
 
-          {% if page.previous or page.next %}
-          <nav class="post-nav" aria-label="Post navigation">
-            {% if page.previous %}
-            <a class="post-nav-card post-nav-prev" href="{{ page.previous.url | relative_url }}" rel="prev">
-              <span class="post-nav-label">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                <span>Previous Post</span>
-              </span>
-              <span class="post-nav-title">{{ page.previous.title }}</span>
-            </a>
-            {% else %}
-            <div class="post-nav-placeholder" aria-hidden="true"></div>
-            {% endif %}
-
-            {% if page.next %}
-            <a class="post-nav-card post-nav-next" href="{{ page.next.url | relative_url }}" rel="next">
-              <span class="post-nav-label">
-                <span>Next Post</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
-              </span>
-              <span class="post-nav-title">{{ page.next.title }}</span>
-            </a>
-            {% else %}
-            <div class="post-nav-placeholder" aria-hidden="true"></div>
-            {% endif %}
-          </nav>
-          {% endif %}
-
-          <div id="comments-wrapper" {% if page.encrypted %}style="display: none; opacity: 0; transition: opacity 0.4s ease;"{% endif %}>
-            {% include comments-giscus.html lang=current_lang defer_load=page.encrypted %}
-          </div>
+        <div class="post-local-edit" id="post-local-edit" data-post-file="{{ page.name | escape }}" hidden>
+          <a class="subtle-btn post-local-edit-link" href="http://127.0.0.1:4173/post-composer.html">编辑此文</a>
+          <p>仅在本地预览环境显示，点击后会打开本地发帖器并载入当前 Markdown。</p>
         </div>
       </div>
-    </div>
-  </div>
-</article>
 
-<dialog id="post-image-lightbox" class="post-image-lightbox" closedby="any" aria-label="Expanded article image">
-  <div class="post-lightbox-stage">
-    <form method="dialog" class="post-lightbox-toolbar">
-      <button type="submit" class="post-lightbox-close" aria-label="Close expanded image">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <span>Close</span>
-      </button>
-    </form>
-    <figure class="post-lightbox-figure">
-      <img id="post-lightbox-img" class="post-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
-      <figcaption id="post-lightbox-caption" class="post-lightbox-caption" hidden></figcaption>
-    </figure>
+      <hr class="post-rule">
+
+      {% if page.encrypted %}
+      <div id="encrypted-warning" class="crypto-gate" lang="zh-Hans">
+        <div class="crypto-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="crypto-title">该文章已被加密保护</h2>
+        <p class="crypto-desc">请输入访问密码以在浏览器端解密查看内容（Web Crypto v2）。</p>
+        <div class="crypto-form">
+          <label class="sr-only" for="decrypt-password-input">访问密码</label>
+          <input
+            type="password"
+            id="decrypt-password-input"
+            placeholder="输入密码…"
+            autocomplete="current-password"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-invalid="false"
+            autofocus
+          >
+          <button class="primary-subtle-btn" id="decrypt-btn" type="button">确认解密</button>
+        </div>
+        <p id="decrypt-error-msg" class="decrypt-error" role="alert" aria-live="assertive" hidden>密码错误，请重新输入。</p>
+      </div>
+
+      <div id="decrypted-post-body" class="prose post-body" lang="{{ current_lang }}" style="display: none; opacity: 0; transition: opacity 0.4s ease;"></div>
+      {% else %}
+      <div class="prose post-body" id="post-content-body" lang="{{ current_lang }}">
+        {{ content }}
+      </div>
+      {% endif %}
+
+      <div id="comments-wrapper" {% if page.encrypted %}style="display: none; opacity: 0; transition: opacity 0.4s ease;"{% endif %}>
+        {% include comments-giscus.html lang=current_lang defer_load=page.encrypted %}
+      </div>
+    </article>
+
+    {% if page.previous or page.next %}
+    <nav class="pager" aria-label="Adjacent notes">
+      {% if page.previous %}
+      <a class="w-card pager-link" href="{{ page.previous.url | relative_url }}" rel="prev">
+        <span class="pager-label">&#8592; Previous</span>
+        <span class="pager-title" lang="{{ page.previous.lang | default: 'zh-Hans' }}">{{ page.previous.title }}</span>
+      </a>
+      {% else %}
+      <div aria-hidden="true"></div>
+      {% endif %}
+
+      {% if page.next %}
+      <a class="w-card pager-link pager-next" href="{{ page.next.url | relative_url }}" rel="next">
+        <span class="pager-label">Next &#8594;</span>
+        <span class="pager-title" lang="{{ page.next.lang | default: 'zh-Hans' }}">{{ page.next.title }}</span>
+      </a>
+      {% else %}
+      <div aria-hidden="true"></div>
+      {% endif %}
+    </nav>
+    {% endif %}
   </div>
+</div>
+
+<dialog id="post-image-lightbox" class="lightbox-dialog" closedby="any" aria-label="Expanded article image">
+  <form method="dialog" class="lightbox-bar">
+    <button type="submit" class="lightbox-close" aria-label="Close expanded image">Close &#215;</button>
+  </form>
+  <figure class="lightbox-figure">
+    <img id="post-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+    <figcaption id="post-lightbox-caption" hidden></figcaption>
+  </figure>
 </dialog>
 
 <script src="{{ '/assets/js/post-page.js?v=' | append: asset_version | relative_url }}" defer></script>
@@ -320,6 +178,8 @@ layout: default
     const decryptBtn = document.getElementById("decrypt-btn");
     const errorMsg = document.getElementById("decrypt-error-msg");
     const statsWrap = document.getElementById("decrypted-post-stats");
+    const encPrefix = document.getElementById("encrypted-stat-prefix");
+    const lockStatus = document.getElementById("post-lock-status");
     const wordCountEl = document.getElementById("decrypted-word-count");
     const readingTimeEl = document.getElementById("decrypted-reading-time");
     let rendererPromise = null;
@@ -375,7 +235,7 @@ layout: default
         const chars = plain.replace(/\s+/g, "").length;
         const mins = Math.max(1, Math.floor(chars / 350));
         wordCountEl.textContent = chars + " 字";
-        readingTimeEl.textContent = mins + " 分钟阅读";
+        readingTimeEl.textContent = mins + " min read";
       } else {
         const words = plain.split(/\s+/).filter(Boolean).length;
         const mins = Math.max(1, Math.floor(words / 200));
@@ -383,6 +243,8 @@ layout: default
         readingTimeEl.textContent = mins + " min read";
       }
       statsWrap.hidden = false;
+      if (encPrefix) encPrefix.hidden = true;
+      if (lockStatus) lockStatus.textContent = "Unlocked";
     }
 
     async function doDecrypt() {
@@ -418,22 +280,11 @@ layout: default
           decryptWarning.style.display = "none";
           decryptedBody.style.display = "block";
           updateDecryptedStats();
-          if (typeof window.__trackPostUnlock === "function") {
-            window.__trackPostUnlock();
-          }
 
-          if (typeof window.enhanceCodeBlocks === "function") {
-            window.enhanceCodeBlocks();
-          }
-          if (typeof window.enhancePostTables === "function") {
-            window.enhancePostTables();
-          }
-          if (typeof window.enhancePostImages === "function") {
-            window.enhancePostImages();
-          }
-          if (typeof window.refreshEditorialToc === "function") {
-            window.refreshEditorialToc();
-          }
+          if (typeof window.enhanceCodeBlocks === "function") window.enhanceCodeBlocks();
+          if (typeof window.enhancePostTables === "function") window.enhancePostTables();
+          if (typeof window.enhancePostImages === "function") window.enhancePostImages();
+          if (typeof window.refreshEditorialToc === "function") window.refreshEditorialToc();
 
           setTimeout(function () {
             decryptedBody.style.opacity = "1";
@@ -452,7 +303,7 @@ layout: default
           return;
         }
       } catch (e) {
-        // Wrong password or Web Crypto authentication tag mismatch
+        // Wrong password or authentication tag mismatch
       } finally {
         isDecrypting = false;
         decryptBtn.disabled = false;

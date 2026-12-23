@@ -1,6 +1,11 @@
-<footer class="site-footer classic-only">
-  <div class="site-footer-inner">
-    <p>&copy; 2026 Craig Tateishi.</p>
-    <p>Designed for clarity and elegance.</p>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="num">© {{ site.time | date: "%Y" }} {{ site.title }} · Last updated {{ site.time | date: "%Y.%m.%d" }}</p>
+    <div class="footer-links">
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      <a href="{{ site.github_url | default: 'https://github.com/craig9re5' }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="{{ site.bilibili_url | default: 'https://space.bilibili.com/1005535595' }}" target="_blank" rel="noopener noreferrer">Bilibili</a>
+      <a href="#top" id="back-to-top-link">Back to top &#8593;</a>
+    </div>
   </div>
 </footer>

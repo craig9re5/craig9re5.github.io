@@ -1,115 +1,54 @@
 {% if site.site_closed -%}
 {% include site-closed.html %}
 {%- else -%}
-{% assign current_lang = page.lang | default: site.lang | default: 'en' %}
-{% assign description_lang = site.description_lang | default: current_lang %}
-{% assign is_home_page = false %}
-{% if page.url == '/' or page.layout == 'home' %}
-  {% assign is_home_page = true %}
-{% endif %}
-{% assign asset_version = site.asset_version | default: '20261221' %}
+{% assign current_lang = page.lang | default: site.lang | default: 'en-US' %}
+{% assign asset_version = site.asset_version | default: '20261223' %}
 <!DOCTYPE html>
 <html lang="{{ current_lang }}">
   <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <script>
       (function () {
-        var root = document.documentElement;
-        var style = 'editorial';
+        var stored = null;
         try {
-          var params = new URLSearchParams(window.location.search);
-          var queryStyle = params.get('style');
-          if (queryStyle === 'classic' || queryStyle === 'editorial') {
-            style = queryStyle;
-          } else {
-            var savedStyle = localStorage.getItem('site-style');
-            if (savedStyle === 'classic' || savedStyle === 'editorial') {
-              style = savedStyle;
-            }
+          stored = localStorage.getItem('color-scheme');
+          if (stored !== 'light' && stored !== 'dark') {
+            var legacy = localStorage.getItem('theme');
+            stored = legacy === 'light' || legacy === 'dark' ? legacy : null;
           }
-        } catch (error) {
-          style = 'editorial';
+        } catch (e) {
+          stored = null;
         }
-        root.setAttribute('data-style', style);
-
-        var savedTheme = null;
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = stored || 'light dark';
+        var prefersDark = false;
         try {
-          savedTheme = localStorage.getItem('theme');
-        } catch (error) {
-          savedTheme = null;
-        }
-        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          root.setAttribute('data-theme', 'dark');
-        } else {
-          root.setAttribute('data-theme', 'light');
-        }
-
-        var sheets = {
-          classicBase: {{ '/assets/css/style.css?v=' | append: asset_version | relative_url | jsonify }},
-          classicCustom: {{ '/assets/css/custom.css?v=' | append: asset_version | relative_url | jsonify }},
-          editorial: {{ '/assets/css/editorial-site.css?v=' | append: asset_version | relative_url | jsonify }}
-        };
-        window.__siteStylesheets = sheets;
-
-        function injectStylesheet(id, href) {
-          var link = document.createElement('link');
-          link.id = id;
-          link.rel = 'stylesheet';
-          link.href = href;
-          document.head.appendChild(link);
-        }
-
-        if (style === 'classic') {
-          injectStylesheet('css-classic-base', sheets.classicBase);
-          injectStylesheet('css-classic-custom', sheets.classicCustom);
-        } else {
-          injectStylesheet('css-editorial', sheets.editorial);
-        }
+          prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+        document.documentElement.dataset.theme = stored || (prefersDark ? 'dark' : 'light');
       })();
     </script>
-    <noscript>
-      <link rel="stylesheet" href="{{ '/assets/css/editorial-site.css?v=' | append: asset_version | relative_url }}">
-    </noscript>
     {% seo %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;display=swap"></noscript>
+    <link rel="preload" as="font" type="font/woff2" href="{{ '/assets/fonts/figtree-latin-wght-normal.woff2' | relative_url }}" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="{{ '/assets/fonts/newsreader-latin-opsz-normal.woff2' | relative_url }}" crossorigin>
+    <link rel="stylesheet" href="{{ '/assets/css/site.css?v=' | append: asset_version | relative_url }}">
     <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
     {% include favicon.html %}
   </head>
-  <body class="page-lang-{{ current_lang | slugify }}{% if is_home_page %} page-home{% else %} page-interior{% endif %}" data-page-lang="{{ current_lang }}">
-    <a id="skip-to-content" href="#content">Skip to content</a>
+  <body id="top">
+    <a class="skip-link" href="#content">Skip to content</a>
 
-    <header class="page-header classic-only" role="banner">
-      <p class="project-name">{{ site.title | default: site.github.repository_name }}</p>
-      <p class="project-tagline" lang="{{ description_lang }}">{{ site.description | default: site.github.project_tagline }}</p>
-    </header>
+    {% include site-header.html %}
 
-    <div class="editorial-canvas">
-      <div class="editorial-sheet">
-        {% include editorial-header.html %}
-        <main id="content" class="main-content" role="main">
-          {{ content }}
-          {% include site-footer.html %}
-        </main>
-        {% include editorial-footer.html %}
-      </div>
-    </div>
+    <main id="content" tabindex="-1">
+      {{ content }}
+    </main>
 
-    <button id="back-to-top" class="back-to-top" aria-label="Back to top" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/>
-      </svg>
-    </button>
+    {% include site-footer.html %}
+
     <script src="{{ '/assets/js/site-theme.js?v=' | append: asset_version | relative_url }}" defer></script>
-    {% if site.analytics_endpoint and site.analytics_endpoint != "" %}
-    <script>window.__siteAnalytics = { endpoint: {{ site.analytics_endpoint | jsonify }} };</script>
-    <script src="{{ '/assets/js/site-analytics.js?v=' | append: asset_version | relative_url }}" defer></script>
-    {% endif %}
   </body>
 </html>
 {%- endif %}

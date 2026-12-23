@@ -10,7 +10,10 @@ sitemap: false
     <loc>{{ '/' | absolute_url }}</loc>
   </url>
   <url>
-    <loc>{{ '/archive/' | absolute_url }}</loc>
+    <loc>{{ '/notes/' | absolute_url }}</loc>
+  </url>
+  <url>
+    <loc>{{ '/animation/' | absolute_url }}</loc>
   </url>
   <url>
     <loc>{{ '/about/' | absolute_url }}</loc>
