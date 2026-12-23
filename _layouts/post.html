@@ -16,137 +16,123 @@ layout: default
   {% assign count_stat = word_count | append: " words" %}
   {% assign reading_stat = est_minutes | append: " min read" %}
 {% endif %}
-{% if page.tags and page.tags.size > 0 %}
-  {% assign primary_category = page.tags.first | capitalize %}
-{% else %}
-  {% assign primary_category = 'Notes' %}
-{% endif %}
 
-<div class="banner">
-  <img src="{{ '/assets/img/notes-banner.svg' | relative_url }}" alt="" width="1600" height="520" decoding="async">
-  <div class="banner-fade" aria-hidden="true"></div>
-</div>
-
-<div class="container shell">
-  <aside class="side" aria-label="Article sidebar">
-    {% include notes-profile-card.html %}
-
-    <div class="w-card toc" id="post-toc-card" hidden aria-labelledby="post-toc-title">
-      <h2 class="w-title" id="post-toc-title">On this page</h2>
-      <ol class="toc-list" id="post-toc-list"></ol>
-    </div>
-  </aside>
-
-  <div class="notes-main">
-    <article class="w-card post" lang="{{ current_lang }}">
-      <div class="post-head">
-        <div class="w-meta post-top-meta">
-          <a class="meta-back" href="{{ '/notes/' | relative_url }}">&#8592; All notes</a>
-          <span aria-hidden="true">·</span>
-          <time class="num" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
-          <span aria-hidden="true">·</span>
-          <span>{{ primary_category }}</span>
-          {% if page.encrypted %}
-          <span aria-hidden="true">·</span>
-          <span class="lock-inline">
-            <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-              <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-            <span id="post-lock-status">Encrypted</span>
-          </span>
-          {% endif %}
-        </div>
-
-        <h1 class="post-title" id="article-title" tabindex="-1">{{ page.title }}</h1>
-
-        <p class="post-stat num">
-          {% if page.encrypted %}
-          <span id="decrypted-post-stats" hidden>
-            <span id="decrypted-word-count"></span>
-            <span aria-hidden="true"> · </span>
-            <span id="decrypted-reading-time"></span>
-            {% if page.tags and page.tags.size > 0 %}<span aria-hidden="true"> · </span>{% endif %}
-          </span>
-          <span id="encrypted-stat-prefix">Web Crypto v2{% if page.tags and page.tags.size > 0 %} · {% endif %}</span>
-          {% else %}
-          <span>{{ count_stat }} · {{ reading_stat }}{% if page.tags and page.tags.size > 0 %} · {% endif %}</span>
-          {% endif %}
-          {% if page.tags and page.tags.size > 0 %}
-            {% for tag in page.tags %}#{{ tag }}{% unless forloop.last %} {% endunless %}{% endfor %}
-          {% endif %}
-        </p>
-
-        <div class="post-local-edit" id="post-local-edit" data-post-file="{{ page.name | escape }}" hidden>
-          <a class="subtle-btn post-local-edit-link" href="http://127.0.0.1:4173/post-composer.html">编辑此文</a>
-          <p>仅在本地预览环境显示，点击后会打开本地发帖器并载入当前 Markdown。</p>
-        </div>
-      </div>
-
-      <hr class="post-rule">
-
-      {% if page.encrypted %}
-      <div id="encrypted-warning" class="crypto-gate" lang="zh-Hans">
-        <div class="crypto-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22">
-            <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+<div class="container subpage-container">
+  <article class="post-article" lang="{{ current_lang }}">
+    <header class="page-head post-head">
+      <div class="w-meta post-top-meta">
+        <a class="meta-back" href="{{ '/notes/' | relative_url }}">&#8592; All notes</a>
+        <span aria-hidden="true">·</span>
+        <time class="num" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
+        {% if page.encrypted %}
+        <span aria-hidden="true">·</span>
+        <span class="lock-inline">
+          <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
+          <span id="post-lock-status">Encrypted</span>
+        </span>
+        {% endif %}
+      </div>
+
+      <h1 class="post-title" id="article-title" tabindex="-1">{{ page.title }}</h1>
+
+      <div class="post-stat num">
+        {% if page.encrypted %}
+        <span id="decrypted-post-stats" hidden>
+          <span id="decrypted-word-count"></span>
+          <span aria-hidden="true"> · </span>
+          <span id="decrypted-reading-time"></span>
+          {% if page.tags and page.tags.size > 0 %}<span aria-hidden="true"> · </span>{% endif %}
+        </span>
+        <span id="encrypted-stat-prefix">Web Crypto v2{% if page.tags and page.tags.size > 0 %} · {% endif %}</span>
+        {% else %}
+        <span>{{ count_stat }} · {{ reading_stat }}{% if page.tags and page.tags.size > 0 %} · {% endif %}</span>
+        {% endif %}
+        {% if page.tags and page.tags.size > 0 %}
+        <span class="note-entry-tags">{% for tag in page.tags %}<span class="note-entry-tag">#{{ tag }}</span>{% endfor %}</span>
+        {% endif %}
+      </div>
+
+      <div class="post-local-edit" id="post-local-edit" data-post-file="{{ page.name | escape }}" hidden>
+        <a class="subtle-btn post-local-edit-link" href="http://127.0.0.1:4173/post-composer.html">编辑此文</a>
+        <p>仅在本地预览环境显示，点击后会打开本地发帖器并载入当前 Markdown。</p>
+      </div>
+    </header>
+
+    <div class="chap post-chap">
+      <div class="chap-head">
+        <nav class="post-toc" id="post-toc-card" hidden aria-labelledby="post-toc-title">
+          <h2 id="post-toc-title">On this page</h2>
+          <ol class="toc-list" id="post-toc-list"></ol>
+        </nav>
+      </div>
+
+      <div class="chap-body post-main">
+        {% if page.encrypted %}
+        <div id="encrypted-warning" class="crypto-gate" lang="zh-Hans">
+          <div class="crypto-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 class="crypto-title">该文章已被加密保护</h2>
+          <p class="crypto-desc">请输入访问密码以在浏览器端解密查看内容（Web Crypto v2）。</p>
+          <div class="crypto-form">
+            <label class="sr-only" for="decrypt-password-input">访问密码</label>
+            <input
+              type="password"
+              id="decrypt-password-input"
+              placeholder="输入密码…"
+              autocomplete="current-password"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-invalid="false"
+              autofocus
+            >
+            <button class="primary-subtle-btn" id="decrypt-btn" type="button">确认解密</button>
+          </div>
+          <p id="decrypt-error-msg" class="decrypt-error" role="alert" aria-live="assertive" hidden>密码错误，请重新输入。</p>
         </div>
-        <h2 class="crypto-title">该文章已被加密保护</h2>
-        <p class="crypto-desc">请输入访问密码以在浏览器端解密查看内容（Web Crypto v2）。</p>
-        <div class="crypto-form">
-          <label class="sr-only" for="decrypt-password-input">访问密码</label>
-          <input
-            type="password"
-            id="decrypt-password-input"
-            placeholder="输入密码…"
-            autocomplete="current-password"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            aria-invalid="false"
-            autofocus
-          >
-          <button class="primary-subtle-btn" id="decrypt-btn" type="button">确认解密</button>
+
+        <div id="decrypted-post-body" class="prose post-body" lang="{{ current_lang }}" style="display: none; opacity: 0; transition: opacity 0.4s ease;"></div>
+        {% else %}
+        <div class="prose post-body" id="post-content-body" lang="{{ current_lang }}">
+          {{ content }}
         </div>
-        <p id="decrypt-error-msg" class="decrypt-error" role="alert" aria-live="assertive" hidden>密码错误，请重新输入。</p>
+        {% endif %}
+
+        <div id="comments-wrapper" {% if page.encrypted %}style="display: none; opacity: 0; transition: opacity 0.4s ease;"{% endif %}>
+          {% include comments-giscus.html lang=current_lang defer_load=page.encrypted %}
+        </div>
+
+        {% if page.previous or page.next %}
+        <nav class="pager post-pager" aria-label="Adjacent notes">
+          {% if page.previous %}
+          <a class="pager-link" href="{{ page.previous.url | relative_url }}" rel="prev">
+            <span class="pager-label">&#8592; Previous</span>
+            <span class="pager-title" lang="{{ page.previous.lang | default: 'zh-Hans' }}">{{ page.previous.title }}</span>
+          </a>
+          {% else %}
+          <div aria-hidden="true"></div>
+          {% endif %}
+
+          {% if page.next %}
+          <a class="pager-link pager-next" href="{{ page.next.url | relative_url }}" rel="next">
+            <span class="pager-label">Next &#8594;</span>
+            <span class="pager-title" lang="{{ page.next.lang | default: 'zh-Hans' }}">{{ page.next.title }}</span>
+          </a>
+          {% else %}
+          <div aria-hidden="true"></div>
+          {% endif %}
+        </nav>
+        {% endif %}
       </div>
-
-      <div id="decrypted-post-body" class="prose post-body" lang="{{ current_lang }}" style="display: none; opacity: 0; transition: opacity 0.4s ease;"></div>
-      {% else %}
-      <div class="prose post-body" id="post-content-body" lang="{{ current_lang }}">
-        {{ content }}
-      </div>
-      {% endif %}
-
-      <div id="comments-wrapper" {% if page.encrypted %}style="display: none; opacity: 0; transition: opacity 0.4s ease;"{% endif %}>
-        {% include comments-giscus.html lang=current_lang defer_load=page.encrypted %}
-      </div>
-    </article>
-
-    {% if page.previous or page.next %}
-    <nav class="pager" aria-label="Adjacent notes">
-      {% if page.previous %}
-      <a class="w-card pager-link" href="{{ page.previous.url | relative_url }}" rel="prev">
-        <span class="pager-label">&#8592; Previous</span>
-        <span class="pager-title" lang="{{ page.previous.lang | default: 'zh-Hans' }}">{{ page.previous.title }}</span>
-      </a>
-      {% else %}
-      <div aria-hidden="true"></div>
-      {% endif %}
-
-      {% if page.next %}
-      <a class="w-card pager-link pager-next" href="{{ page.next.url | relative_url }}" rel="next">
-        <span class="pager-label">Next &#8594;</span>
-        <span class="pager-title" lang="{{ page.next.lang | default: 'zh-Hans' }}">{{ page.next.title }}</span>
-      </a>
-      {% else %}
-      <div aria-hidden="true"></div>
-      {% endif %}
-    </nav>
-    {% endif %}
-  </div>
+    </div>
+  </article>
 </div>
 
 <dialog id="post-image-lightbox" class="lightbox-dialog" closedby="any" aria-label="Expanded article image">
