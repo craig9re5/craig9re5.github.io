@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import ipaddress
 import json
 import os
 import posixpath
@@ -20,11 +21,12 @@ from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
-from urllib.request import urlopen
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
+from urllib.request import Request, urlopen
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+CONFIG_FILE = REPO_ROOT / "_config.yml"
 TOOLS_DIR = Path(__file__).resolve().parent
 COMPOSER_DIR = REPO_ROOT / "composer"
 POSTS_DIR = REPO_ROOT / "_posts"
@@ -601,6 +603,252 @@ def import_image(payload: dict[str, object]) -> dict[str, object]:
     }
 
 
+def read_site_config() -> dict[str, object]:
+    if not CONFIG_FILE.is_file():
+        raise FileNotFoundError("博客项目缺少 _config.yml。")
+    raw = CONFIG_FILE.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+
+    def extract_scalar(key: str, default: str = "") -> str:
+        match = re.search(rf"(?m)^{re.escape(key)}:\s*(.*?)\s*$", raw)
+        if not match:
+            return default
+        val = match.group(1).strip()
+        if len(val) >= 2 and val[0] == '"' and val[-1] == '"':
+            try:
+                return str(json.loads(val))
+            except json.JSONDecodeError:
+                return val[1:-1]
+        if len(val) >= 2 and val[0] == "'" and val[-1] == "'":
+            return val[1:-1].replace("''", "'")
+        return val
+
+    site_closed_raw = extract_scalar("site_closed", "false").lower()
+    return {
+        "site_closed": site_closed_raw == "true",
+        "site_closed_message": extract_scalar("site_closed_message", "This site is temporarily closed."),
+        "analytics_endpoint": extract_scalar("analytics_endpoint", ""),
+    }
+
+
+def update_site_config_file(updates: dict[str, object]) -> bool:
+    if not CONFIG_FILE.is_file():
+        raise FileNotFoundError("博客项目缺少 _config.yml。")
+    original = CONFIG_FILE.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    lines = original.split("\n")
+
+    serialized: dict[str, str] = {}
+    if "site_closed" in updates:
+        serialized["site_closed"] = "true" if bool(updates["site_closed"]) else "false"
+    if "site_closed_message" in updates:
+        msg = str(updates["site_closed_message"] or "").strip() or "This site is temporarily closed."
+        serialized["site_closed_message"] = json.dumps(msg, ensure_ascii=False)
+    if "analytics_endpoint" in updates:
+        ep = str(updates["analytics_endpoint"] or "").strip().rstrip("/")
+        if ep and not ep.startswith("https://"):
+            raise ValueError("analytics_endpoint 必须以 https:// 开头，或留空以关闭统计。")
+        serialized["analytics_endpoint"] = json.dumps(ep, ensure_ascii=False)
+
+    if not serialized:
+        return False
+
+    seen: set[str] = set()
+    next_lines: list[str] = []
+    for line in lines:
+        matched_key = None
+        for key in serialized:
+            if re.match(rf"^{re.escape(key)}\s*:", line):
+                matched_key = key
+                break
+        if matched_key:
+            next_lines.append(f"{matched_key}: {serialized[matched_key]}")
+            seen.add(matched_key)
+        else:
+            next_lines.append(line)
+
+    for key, val in serialized.items():
+        if key not in seen:
+            next_lines.append(f"{key}: {val}")
+
+    updated = "\n".join(next_lines)
+    if not updated.endswith("\n"):
+        updated += "\n"
+    if updated == original:
+        return False
+
+    CONFIG_FILE.write_text(updated, encoding="utf-8", newline="\n")
+    return True
+
+
+def batch_update_repo(payload: dict[str, object]) -> dict[str, object]:
+    """批量应用文章隐藏/公开、重加密/编辑及 _config.yml 变更，合并为单次 Git 提交。"""
+    if not POSTS_DIR.is_dir():
+        raise FileNotFoundError("博客项目缺少 _posts 目录。")
+
+    raw_updates = payload.get("updates", [])
+    if not isinstance(raw_updates, list):
+        raise ValueError("updates 字段格式无效。")
+    site_cfg = payload.get("siteConfig")
+    if site_cfg is not None and not isinstance(site_cfg, dict):
+        raise ValueError("siteConfig 字段格式无效。")
+
+    touched_paths: list[str] = []
+    applied_files: list[str] = []
+    skipped_files: list[str] = []
+
+    for item in raw_updates:
+        if not isinstance(item, dict):
+            continue
+        file_name = normalize_post_file_name(str(item.get("fileName", "")))
+        target = POSTS_DIR / file_name
+        markdown = item.get("markdown")
+        has_hidden = "hidden" in item
+        hidden = bool(item.get("hidden", False)) if has_hidden else None
+
+        if isinstance(markdown, str):
+            if not markdown.strip():
+                raise ValueError(f"{file_name} 内容不能为空。")
+            if len(markdown.encode("utf-8")) > MAX_POST_SIZE:
+                raise ValueError(f"{file_name} 内容过大。")
+            backup_post_file(target)
+            target.write_text(markdown if markdown.endswith("\n") else markdown + "\n", encoding="utf-8", newline="\n")
+            if has_hidden and hidden is not None:
+                set_post_published_state(target, hidden)
+            touched_paths.append(f"_posts/{file_name}")
+            applied_files.append(file_name)
+        elif has_hidden and hidden is not None:
+            if not target.is_file():
+                skipped_files.append(file_name)
+                continue
+            backup_post_file(target)
+            changed = set_post_published_state(target, hidden)
+            if changed:
+                touched_paths.append(f"_posts/{file_name}")
+                applied_files.append(file_name)
+            else:
+                skipped_files.append(file_name)
+        else:
+            skipped_files.append(file_name)
+
+    if site_cfg:
+        if update_site_config_file(site_cfg):
+            touched_paths.append("_config.yml")
+
+    # 同步本地隐藏列表缓存
+    write_local_visibility(read_published_hidden_posts())
+
+    # 去重但保留顺序
+    unique_paths = list(dict.fromkeys(touched_paths))
+    if not unique_paths:
+        return {
+            "ok": True,
+            "status": "noop",
+            "message": "没有检测到需要提交的实质改动。",
+            "appliedFiles": applied_files,
+            "skippedFiles": skipped_files,
+            "paths": [],
+        }
+
+    push_enabled = bool(payload.get("push", True))
+    commit_message = str(payload.get("commitMessage", "")).strip()
+    if not commit_message:
+        commit_message = f"chore(admin): apply {len(unique_paths)} updates"
+
+    add_result = run_git(["add", "--", *unique_paths], check=False)
+    if add_result.returncode != 0:
+        raise RuntimeError((add_result.stderr or add_result.stdout or "git add failed").strip())
+
+    staged_result = run_git(["diff", "--cached", "--name-only", "--", *unique_paths], check=False)
+    staged_files = [line.strip() for line in staged_result.stdout.splitlines() if line.strip()]
+    if not staged_files:
+        return {
+            "ok": True,
+            "status": "noop",
+            "message": "所有变更与仓库当前状态一致，无需提交。",
+            "appliedFiles": applied_files,
+            "skippedFiles": skipped_files,
+            "paths": unique_paths,
+        }
+
+    commit_result = run_git(["commit", "--only", "-m", commit_message, "--", *unique_paths], check=False)
+    if commit_result.returncode != 0:
+        raise RuntimeError(explain_git_error((commit_result.stderr or commit_result.stdout or "git commit failed").strip()))
+
+    if not push_enabled:
+        return {
+            "ok": True,
+            "status": "committed_not_pushed",
+            "message": f"已合并提交 {len(staged_files)} 个文件到本地仓库。",
+            "commitMessage": commit_message,
+            "appliedFiles": applied_files,
+            "skippedFiles": skipped_files,
+            "paths": staged_files,
+        }
+
+    push_result = run_git(["push", "origin", "HEAD"], check=False)
+    if push_result.returncode != 0:
+        return {
+            "ok": False,
+            "status": "committed_not_pushed",
+            "message": "已合并提交到本地，但推送远端失败：" + explain_git_error((push_result.stderr or push_result.stdout or "").strip()),
+            "commitMessage": commit_message,
+            "appliedFiles": applied_files,
+            "skippedFiles": skipped_files,
+            "paths": staged_files,
+        }
+
+    return {
+        "ok": True,
+        "status": "published",
+        "message": f"已合并 {len(staged_files)} 个文件为 1 次 Commit 并推送至 origin/main。",
+        "commitMessage": commit_message,
+        "appliedFiles": applied_files,
+        "skippedFiles": skipped_files,
+        "paths": staged_files,
+    }
+
+
+def _validate_public_https_endpoint(raw_url: str) -> str:
+    parsed = urlsplit(raw_url.strip())
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("统计端点必须是有效的 https:// URL。")
+    if parsed.username or parsed.password:
+        raise ValueError("统计端点 URL 不能包含凭证。")
+    host = parsed.hostname
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or 443, type=socket.SOCK_STREAM)
+    except OSError as error:
+        raise ValueError(f"无法解析统计端点域名：{host}") from error
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved:
+            raise ValueError("出于安全限制，统计代理不允许访问内网或本地地址。")
+    return raw_url.strip().rstrip("/")
+
+
+def proxy_stats_request(query_string: str, stats_token: str) -> tuple[int, dict[str, object]]:
+    params = parse_qs(query_string, keep_blank_values=False)
+    endpoint = _validate_public_https_endpoint(params.get("endpoint", [""])[0])
+    mode = params.get("mode", ["stats"])[0]
+    if mode == "health":
+        target_url = f"{endpoint}/api/health"
+    else:
+        rng = params.get("range", ["30d"])[0]
+        if rng not in {"7d", "30d", "90d", "all"}:
+            rng = "30d"
+        target_url = f"{endpoint}/api/stats?{urlencode({'range': rng})}"
+
+    req_headers = {"Accept": "application/json", "User-Agent": "CraigBlogAdmin/1.0"}
+    if mode != "health" and stats_token:
+        req_headers["Authorization"] = f"Bearer {stats_token}"
+    req = Request(target_url, headers=req_headers, method="GET")
+    try:
+        with urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read(2 * 1024 * 1024).decode("utf-8"))
+            return int(resp.status), data if isinstance(data, dict) else {"ok": True, "data": data}
+    except Exception as error:  # noqa: BLE001
+        return 502, {"ok": False, "message": f"请求统计端点失败：{error}"}
+
+
 def path_is_targeted(path: str, targets: list[str]) -> bool:
     return any(path == target or path.startswith(f"{target}/") for target in targets)
 
@@ -764,6 +1012,28 @@ class ComposerRequestHandler(SimpleHTTPRequestHandler):
             except Exception as error:  # noqa: BLE001
                 self.respond_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "message": str(error)})
             return
+        if request_path == "/api/site-config":
+            if not self.has_request_token():
+                self.respond_json(HTTPStatus.FORBIDDEN, {"ok": False, "message": "本地服务会话无效，请刷新页面重新连接。"})
+                return
+            try:
+                self.respond_json(HTTPStatus.OK, {"ok": True, "siteConfig": read_site_config()})
+            except Exception as error:  # noqa: BLE001
+                self.respond_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "message": str(error)})
+            return
+        if request_path == "/api/stats/proxy":
+            if not self.has_request_token():
+                self.respond_json(HTTPStatus.FORBIDDEN, {"ok": False, "message": "本地服务会话无效，请刷新页面重新连接。"})
+                return
+            try:
+                stats_token = self.headers.get("X-Stats-Token", "").strip()
+                status_code, data = proxy_stats_request(urlsplit(self.path).query, stats_token)
+                self.respond_json(HTTPStatus(status_code), data)
+            except ValueError as error:
+                self.respond_json(HTTPStatus.BAD_REQUEST, {"ok": False, "message": str(error)})
+            except Exception as error:  # noqa: BLE001
+                self.respond_json(HTTPStatus.BAD_GATEWAY, {"ok": False, "message": str(error)})
+            return
         if request_path == "/api/local-post-visibility":
             self.respond_json(HTTPStatus.OK, local_visibility_payload(), extra_headers=self.local_cors_headers())
             return
@@ -787,7 +1057,15 @@ class ComposerRequestHandler(SimpleHTTPRequestHandler):
             return
 
         request_path = urlsplit(self.path).path
-        if request_path not in {"/api/posts/save", "/api/posts/delete", "/api/local-post-visibility", "/api/images/import", "/publish/preview", "/publish"}:
+        if request_path not in {
+            "/api/posts/save",
+            "/api/posts/delete",
+            "/api/posts/batch-update",
+            "/api/local-post-visibility",
+            "/api/images/import",
+            "/publish/preview",
+            "/publish",
+        }:
             self.send_error(HTTPStatus.NOT_FOUND, "Not found")
             return
         if not self.has_request_token() or not self.is_same_origin_json_request():
@@ -822,6 +1100,9 @@ class ComposerRequestHandler(SimpleHTTPRequestHandler):
             elif request_path == "/api/posts/delete":
                 result = delete_post(payload)
                 status = HTTPStatus.OK
+            elif request_path == "/api/posts/batch-update":
+                result = batch_update_repo(payload)
+                status = HTTPStatus.OK if result.get("ok") else HTTPStatus.BAD_GATEWAY
             elif request_path == "/api/local-post-visibility":
                 result = update_local_visibility(payload)
                 status = HTTPStatus.OK
@@ -888,7 +1169,7 @@ class ComposerRequestHandler(SimpleHTTPRequestHandler):
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com; "
             "img-src 'self' data: blob: http: https:; "
-            "connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "connect-src 'self' https://api.github.com https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         )
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
@@ -917,6 +1198,12 @@ class ComposerRequestHandler(SimpleHTTPRequestHandler):
 
     def resolve_static_path(self, request_path: str) -> Path | None:
         normalized = posixpath.normpath(unquote(request_path))
+
+        # Admin console aliases
+        if normalized in {"/admin", "/admin/", "/admin.html", "/composer/admin", "/composer/admin/"}:
+            admin_index = COMPOSER_DIR / "admin.html"
+            if admin_index.exists():
+                return Path(self._resolve_repo_path(admin_index, REPO_ROOT))
 
         # Root and index aliases
         if normalized in {".", "/", "/index.html", "/composer", "/composer/", "/post-composer.html"}:

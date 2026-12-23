@@ -1,8 +1,11 @@
 // Post Composer Service Worker for PWA Shell
-const CACHE_NAME = "post-composer-v5";
+const CACHE_NAME = "post-composer-v6";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
+  "./admin.html",
+  "./admin.css",
+  "./admin.js",
   "./style.css",
   "./app.js",
   "./renderer.js",

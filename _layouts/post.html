@@ -418,6 +418,9 @@ layout: default
           decryptWarning.style.display = "none";
           decryptedBody.style.display = "block";
           updateDecryptedStats();
+          if (typeof window.__trackPostUnlock === "function") {
+            window.__trackPostUnlock();
+          }
 
           if (typeof window.enhanceCodeBlocks === "function") {
             window.enhanceCodeBlocks();

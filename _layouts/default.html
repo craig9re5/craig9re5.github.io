@@ -106,6 +106,10 @@
       </svg>
     </button>
     <script src="{{ '/assets/js/site-theme.js?v=' | append: asset_version | relative_url }}" defer></script>
+    {% if site.analytics_endpoint and site.analytics_endpoint != "" %}
+    <script>window.__siteAnalytics = { endpoint: {{ site.analytics_endpoint | jsonify }} };</script>
+    <script src="{{ '/assets/js/site-analytics.js?v=' | append: asset_version | relative_url }}" defer></script>
+    {% endif %}
   </body>
 </html>
 {%- endif %}

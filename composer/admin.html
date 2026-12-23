@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('blog_admin_scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>控制台 · Craig Tateishi</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <meta name="theme-color" content="#185852">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="后台导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">C</div>
+        <div>
+          <div class="brand-name">Craig Tateishi</div>
+          <div class="brand-sub">博客管理控制台</div>
+        </div>
+      </div>
+
+      <nav aria-label="主视图切换">
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-view="dashboard" aria-current="page">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              <span>总览与数据</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="posts">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              <span>文章管理</span>
+              <span class="nav-badge" id="nav-posts-badge">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="security">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>加密与安全</span>
+              <span class="nav-badge warn" id="nav-sec-badge" hidden>0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="settings">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09c-.74-.02-1.25.4-1.51 1z"/></svg>
+              <span>站点设置</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="btn btn-secondary btn-sm" href="./index.html" style="inline-size:100%;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>打开写作发帖器</span>
+        </a>
+        <div class="repo-card">
+          <div class="repo-card-row">
+            <span class="repo-status">
+              <span class="status-dot" id="sidebar-site-dot"></span>
+              <span id="sidebar-site-status">连接中…</span>
+            </span>
+            <span class="mono faint" style="font-size:11px;">main</span>
+          </div>
+          <span class="muted">craig9re5.github.io</span>
+          <span class="faint" id="sidebar-mode-label">检测运行模式…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="topbar-title">总览与数据</h1>
+          <span class="pill pill-muted topbar-engine-pill" id="engine-status-pill">正在连接…</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-secondary btn-icon" id="refresh-btn" aria-label="刷新仓库数据" title="刷新">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button type="button" class="btn btn-secondary btn-icon theme-toggle" id="theme-toggle-btn" aria-label="切换浅色或深色主题" title="切换主题">
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <a class="btn btn-primary" href="./index.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>写新文章</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Auth banner for Cloud mode without GitHub Token -->
+        <section class="card auth-banner" id="cloud-auth-banner" hidden>
+          <div>
+            <h2 class="card-title">云端管理需要 GitHub 访问令牌</h2>
+            <p class="card-desc">请输入拥有 <code>repo</code> 权限的 GitHub Token，以便安全读取包括隐藏文章在内的全部 <code>_posts/*.md</code> 并支持原子合并提交（与发帖器共享凭证，仅保存在当前浏览器 <code>localStorage</code>）。</p>
+          </div>
+          <div class="auth-banner-actions">
+            <input type="password" class="input mono" id="banner-token-input" placeholder="ghp_..." aria-label="GitHub 访问令牌" autocomplete="off">
+            <button type="button" class="btn btn-primary" id="banner-token-save-btn">解锁云端管理</button>
+          </div>
+        </section>
+
+        <!-- View 1: Dashboard -->
+        <section class="view-section" id="view-dashboard">
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="dash-grid">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">访问与解锁趋势 <span class="pill pill-demo" id="stats-mode-badge" hidden>演示数据</span></h2>
+                  <p class="card-desc" id="stats-subtitle">无 Cookie 匿名聚合统计（Cloudflare Workers + D1）</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost btn-sm" id="toggle-demo-stats-btn" hidden>预览演示图表</button>
+                  <div class="segmented" role="tablist" aria-label="统计时间范围" id="range-tabs">
+                    <button type="button" role="tab" data-range="7d" aria-selected="false">7 天</button>
+                    <button type="button" role="tab" data-range="30d" aria-selected="true">30 天</button>
+                    <button type="button" role="tab" data-range="90d" aria-selected="false">90 天</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="stats-empty-state" class="empty-stats-box" hidden>
+                <div class="empty-stats-title">尚未接入浏览量统计后端</div>
+                <p class="muted small">部署仓库中的 <code>worker/</code>（Cloudflare Worker + D1 免费层）后，在「站点设置」填入端点与读取密钥即可在此查看真实 PV、UV、趋势曲线与加密文章解锁率。</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                  <button type="button" class="btn btn-primary btn-sm" data-goto-view="settings">去配置统计端点</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="empty-preview-demo-btn">临时预览演示数据</button>
+                </div>
+              </div>
+
+              <div id="stats-chart-section">
+                <div class="legend" style="margin-block-end:10px;">
+                  <span><i class="legend-swatch" style="background:var(--accent)"></i>浏览量 PV</span>
+                  <span><i class="legend-swatch" style="background:var(--series-uv)"></i>独立访客 UV</span>
+                  <span><i class="legend-swatch" style="background:var(--series-unlock)"></i>成功解锁次数</span>
+                </div>
+                <div class="chart-wrap">
+                  <svg class="trend-svg" id="trend-svg" viewBox="0 0 720 250" role="img" aria-label="博客访问量与解锁趋势折线图"></svg>
+                  <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">内容状态与健康度</h2>
+                  <p class="card-desc">实时读取自仓库 <code>_posts/</code> 与 <code>_config.yml</code></p>
+                </div>
+              </div>
+              <div class="donut-row" id="donut-container"></div>
+              <div class="health-list" id="health-list"></div>
+            </article>
+          </div>
+
+          <div class="dash-grid equal">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">热门文章排行</h2>
+                  <p class="card-desc" id="top-posts-desc">点击即可在发帖器中编辑</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-view="posts">管理全部 →</button>
+              </div>
+              <div class="rank-list" id="top-posts-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">流量来源分布</h2>
+                  <p class="card-desc">仅记录来源域名，不存 IP 与 Cookie</p>
+                </div>
+                <span class="pill pill-muted">隐私友好</span>
+              </div>
+              <div class="rank-list" id="referrers-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- View 2: Posts Management -->
+        <section class="view-section" id="view-posts" hidden>
+          <div class="toolbar">
+            <div class="chip-group" id="post-filter-chips" role="group" aria-label="文章状态筛选"></div>
+            <div class="search-controls">
+              <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" class="input" id="post-search-input" placeholder="搜索标题、文件名或标签…" aria-label="搜索文章">
+              </div>
+              <select class="select" id="post-tag-select" aria-label="按标签筛选">
+                <option value="">全部标签</option>
+              </select>
+              <select class="select mobile-sort-select" id="post-sort-select" aria-label="排序方式">
+                <option value="date:descending">按日期（新 → 旧）</option>
+                <option value="date:ascending">按日期（旧 → 新）</option>
+                <option value="views:descending">按浏览量（高 → 低）</option>
+                <option value="title:ascending">按标题（A → Z）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="batch-bar" id="batch-bar" hidden>
+            <div class="batch-count-label">已选择 <span id="batch-count" class="tabular">0</span> 篇</div>
+            <div class="batch-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="batch-publish-btn">设为公开</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="batch-hide-btn">设为隐藏</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="batch-encrypt-btn">批量加密 / 改密 (v2)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="batch-export-btn">导出 JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="batch-clear-btn">取消</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="posts-table-caption">
+              <table class="data-table" id="posts-table">
+                <caption id="posts-table-caption" class="sr-only">文章管理列表</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" style="inline-size:38px;">
+                      <input type="checkbox" class="row-check" id="select-all-posts" aria-label="全选当前显示的文章">
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" class="sort-btn" commandfor="posts-table" command="--sort" data-sort-col="title" aria-description="Sortable">
+                        <span>文章标题</span>
+                        <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+                      </button>
+                    </th>
+                    <th scope="col">可见状态</th>
+                    <th scope="col">加密保护</th>
+                    <th scope="col" data-type="text" aria-sort="descending">
+                      <button type="button" class="sort-btn" commandfor="posts-table" command="--sort" data-sort-col="date" aria-description="Sortable">
+                        <span>日期</span>
+                        <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" class="sort-btn" commandfor="posts-table" command="--sort" data-sort-col="views" aria-description="Sortable">
+                        <span>浏览量 PV</span>
+                        <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" class="sort-btn" commandfor="posts-table" command="--sort" data-sort-col="unlockRate" aria-description="Sortable">
+                        <span>解锁率</span>
+                        <svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+                      </button>
+                    </th>
+                    <th scope="col" style="text-align:end;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="posts-tbody"></tbody>
+              </table>
+            </div>
+            <p id="posts-empty" class="muted" style="padding:36px 20px;text-align:center;" hidden>没有匹配当前筛选条件的文章。</p>
+          </div>
+          <div class="sr-only" id="sort-status" role="status"></div>
+        </section>
+
+        <!-- View 3: Security & Encryption Center -->
+        <section class="view-section" id="view-security" hidden>
+          <div class="kpi-grid security-kpi-grid" id="security-kpi-grid"></div>
+
+          <div class="banner" id="v1-info-banner" hidden>
+            <div>
+              <h2 class="card-title" style="color:var(--warn);">保留 <span id="v1-banner-count">0</span> 篇旧版 v1 (CryptoJS) 文章未动</h2>
+              <p class="card-desc" style="color:var(--ink-body);margin-block-start:4px;">按当前约定，批量改密/加密操作会自动跳过旧版 <code>v1</code> 文章，不会覆盖原有密文。前台仍支持按需加载 <code>crypto-js.min.js</code> 用原密码解密。</p>
+            </div>
+            <span class="pill pill-warn">安全跳过</span>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">全站加密状态清单</h2>
+                <p class="card-desc">加解密全程调用浏览器原生 Web Crypto API（<code>post-crypto.js</code>），明文与密码永不离开设备</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="rotate-all-v2-btn">统一改密全部 v2 文章</button>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="文章加密状态清单">
+              <table class="data-table" style="min-inline-size:620px;">
+                <thead>
+                  <tr>
+                    <th scope="col">文章</th>
+                    <th scope="col">加密格式</th>
+                    <th scope="col">摘要保护</th>
+                    <th scope="col">可见性</th>
+                    <th scope="col" style="text-align:end;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="security-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- View 4: Settings -->
+        <section class="view-section" id="view-settings" hidden>
+          <div class="settings-grid">
+            <article class="card stack-card">
+              <div>
+                <h2 class="card-title">站点总开关（<code>_config.yml</code>）</h2>
+                <p class="card-desc">一键切换维护关闭状态，自动联动首页、RSS、sitemap 与 robots.txt</p>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div style="font-weight:600;color:var(--ink-primary);" id="setting-site-label">博客当前对外开放</div>
+                  <div class="small muted">配置项：<code class="mono">site_closed</code></div>
+                </div>
+                <label class="switch-label">
+                  <span class="sr-only">维护关闭站点</span>
+                  <input type="checkbox" id="site-closed-switch" class="proto-switch">
+                </label>
+              </div>
+              <label class="field">
+                <span class="field-label">维护公告文字（<code>site_closed_message</code>）</span>
+                <input type="text" class="input" id="site-closed-msg" value="This site is temporarily closed.">
+              </label>
+              <label class="field">
+                <span class="field-label">线上统计上报端点（<code>analytics_endpoint</code>）</span>
+                <input type="url" class="input mono" id="cfg-analytics-endpoint" placeholder="https://craig-blog-stats.your-subdomain.workers.dev（留空不加载脚本）">
+                <span class="field-help">修改后加入待推送队列，随一次 Commit 写入 <code>_config.yml</code>。</span>
+              </label>
+            </article>
+
+            <article class="card stack-card">
+              <div>
+                <h2 class="card-title">外观与提交策略</h2>
+                <p class="card-desc">默认跟随系统配色，并可控制是否合并为单次 Git 提交</p>
+              </div>
+              <div class="radio-cards">
+                <label class="radio-card">
+                  <span><input type="radio" name="scheme" value="system">跟随系统</span>
+                  <span class="faint small" id="system-scheme-hint">自动适配 OS</span>
+                </label>
+                <label class="radio-card">
+                  <span><input type="radio" name="scheme" value="light">浅色模式</span>
+                  <span class="faint small">暖纸感编辑风</span>
+                </label>
+                <label class="radio-card">
+                  <span><input type="radio" name="scheme" value="dark">深色模式</span>
+                  <span class="faint small">低眩光暗墨风</span>
+                </label>
+              </div>
+              <label class="field">
+                <span class="field-label">变更提交方式</span>
+                <select class="select" id="commit-strategy-select">
+                  <option value="queue">待推送队列（合并为 1 次 Git Commit，推荐）</option>
+                  <option value="instant">每次操作立即提交并推送</option>
+                </select>
+                <span class="field-help">连续隐藏或改密多篇文章时，合并提交可避免重复触发 GitHub Pages 构建。</span>
+              </label>
+            </article>
+
+            <article class="card stack-card">
+              <div>
+                <h2 class="card-title">运行模式与 GitHub Token</h2>
+                <p class="card-desc">与发帖器共享 Token，自动支持电脑本地与手机云端管理</p>
+              </div>
+              <div class="radio-cards two-col">
+                <label class="radio-card">
+                  <span><input type="radio" name="engine" value="local">本地 Git</span>
+                  <span class="faint small">Python 自动提交推送</span>
+                </label>
+                <label class="radio-card">
+                  <span><input type="radio" name="engine" value="cloud">云端 GitHub API</span>
+                  <span class="faint small">原子 Commit 手机可用</span>
+                </label>
+              </div>
+              <label class="field">
+                <span class="field-label">GitHub 访问令牌（<code>ghp_...</code>）</span>
+                <input type="password" class="input mono" id="setting-gh-token" placeholder="仅保存在当前浏览器 localStorage" autocomplete="off">
+              </label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="save-gh-token-btn">保存并刷新</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="clear-gh-token-btn" style="color:var(--danger);">清除 Token</button>
+              </div>
+            </article>
+
+            <article class="card stack-card">
+              <div>
+                <h2 class="card-title">浏览量看板连接（Cloudflare Worker）</h2>
+                <p class="card-desc">部署 <code>worker/</code> 后在此填写读取端点与 <code>STATS_API_TOKEN</code></p>
+              </div>
+              <label class="field">
+                <span class="field-label">Worker 统计端点 URL</span>
+                <input type="url" class="input mono" id="stats-endpoint-input" placeholder="https://craig-blog-stats.your-subdomain.workers.dev">
+              </label>
+              <label class="field">
+                <span class="field-label">读取密钥（<code>STATS_API_TOKEN</code>）</span>
+                <input type="password" class="input mono" id="stats-token-input" placeholder="仅保存在当前浏览器 localStorage" autocomplete="off">
+              </label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="save-stats-cfg-btn">保存并拉取数据</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="test-stats-btn">测试连通性</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">导出 CSV</button>
+              </div>
+              <p class="small muted" id="stats-test-msg"></p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="移动端主导航">
+    <button type="button" data-view="dashboard" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>数据</span>
+    </button>
+    <button type="button" data-view="posts">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      <span>文章</span>
+    </button>
+    <button type="button" data-view="security">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>安全</span>
+    </button>
+    <button type="button" data-view="settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+
+  <!-- Floating Staging Queue Bar -->
+  <div class="staging-bar" id="staging-bar" role="region" aria-label="待推送变更队列" hidden>
+    <span>待推送 <strong id="staging-count" class="tabular">0</strong> 项变更</span>
+    <button type="button" class="btn-undo" id="staging-undo-btn">撤销全部</button>
+    <button type="button" class="btn-push" id="staging-review-btn">查看并推送</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite" role="status"></div>
+
+  <!-- Dialog 1: Real Web Crypto v2 Encrypt / Rotate / Unlock -->
+  <dialog id="crypto-dialog" closedby="any" aria-labelledby="crypto-dialog-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="crypto-dialog-title">Web Crypto v2 加密与改密</h2>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-ghost btn-icon btn-sm" aria-label="关闭">✕</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <div class="pill pill-accent" style="align-self:flex-start;">AES-256-GCM · PBKDF2 200,000（纯前端执行）</div>
+      <div class="field">
+        <span class="field-label">目标文章（<span id="crypto-target-count">0</span> 篇）</span>
+        <div id="crypto-target-list" class="small muted target-box"></div>
+      </div>
+      <label class="field" id="crypto-old-wrap">
+        <span class="field-label">原访问密码（用于解密验证与回环检查）</span>
+        <input type="password" class="input" id="crypto-old-pwd" placeholder="输入原密码…" autocomplete="current-password">
+      </label>
+      <label class="field" id="crypto-new-wrap">
+        <span class="field-label">新访问密码</span>
+        <input type="password" class="input" id="crypto-new-pwd" placeholder="输入新密码…" autocomplete="new-password">
+        <div class="strength-meter"><div class="strength-fill" id="crypto-strength-fill"></div></div>
+        <span class="field-help">密码仅在内存中参与加解密，不会写入任何文件或发送给服务器。</span>
+      </label>
+      <label class="field" id="crypto-confirm-wrap">
+        <span class="field-label">确认新密码</span>
+        <input type="password" class="input" id="crypto-confirm-pwd" placeholder="再次输入新密码…" autocomplete="new-password">
+      </label>
+      <p class="small" style="color:var(--danger);" id="crypto-err" hidden></p>
+      <p class="small muted" id="crypto-progress" hidden></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="crypto-unlock-btn" style="margin-inline-end:auto;" hidden>用原密码解密移除锁</button>
+      <form method="dialog"><button type="submit" value="cancel" class="btn btn-secondary">取消</button></form>
+      <button type="button" class="btn btn-primary" id="crypto-apply-btn">加密并加入队列</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog 2: Staging Queue Review & Commit Push -->
+  <dialog id="commit-dialog" closedby="any" aria-labelledby="commit-dialog-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="commit-dialog-title">待推送变更队列</h2>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-ghost btn-icon btn-sm" aria-label="关闭">✕</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <p class="small muted">以下变更将合并为 <strong>1 次 Git Commit</strong> 推送到 <code class="mono">origin/main</code>，避免重复触发 GitHub Pages 构建。</p>
+      <div class="diff-list" id="commit-diff-list"></div>
+      <label class="field">
+        <span class="field-label">Commit Message</span>
+        <input type="text" class="input mono" id="commit-msg-input" style="font-size:12.5px;">
+      </label>
+      <p class="small" id="commit-err" style="color:var(--danger);" hidden></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-ghost" id="commit-clear-btn" style="margin-inline-end:auto;color:var(--danger);">撤销全部</button>
+      <form method="dialog"><button type="submit" value="cancel" class="btn btn-secondary">继续修改</button></form>
+      <button type="button" class="btn btn-primary" id="commit-push-btn">合并提交并推送</button>
+    </div>
+  </dialog>
+
+  <script src="/assets/js/post-crypto.js"></script>
+  <script src="./admin.js"></script>
+</body>
+</html>
